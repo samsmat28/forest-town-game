@@ -452,9 +452,25 @@ button:hover { background: #d0a76a; }
       document.getElementById("intro").classList.add("visible");
     });
 
-   document.getElementById("continueButton").addEventListener("click", () => {
-  window.location.href = "play.html";
+  document.getElementById("continueButton").addEventListener("click", () => {
+  const intro = document.getElementById("intro");
+  intro.innerHTML = `
+    <p class="eyebrow">ВЫБЕРИ РЕЖИМ</p>
+    <h2>Как начнётся твоя история?</h2>
+    <p>В выживании ресурсы и строительство требуют времени. В креативе можно свободно исследовать и строить.</p>
+    <button id="survivalButton">Выживание</button>
+    <button id="creativeButton">Креатив</button>
+  `;
+
+  document.getElementById("survivalButton").addEventListener("click", () => {
+    window.location.href = "play.html?mode=survival";
+  });
+
+  document.getElementById("creativeButton").addEventListener("click", () => {
+    window.location.href = "play.html?mode=creative";
+  });
 });
+
     
   </script>
 </body>
