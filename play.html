@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тихая долина — игра</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #17251e;
+      color: #eee8d8;
+      font: 15px system-ui, sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      image-rendering: pixelated;
+    }
+    #hud {
+      position: fixed;
+      z-index: 2;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .panel, button {
+      padding: 9px 12px;
+      border: 1px solid #718168;
+      background: rgba(25,32,29,.94);
+      color: #eee8d8;
+      font: inherit;
+    }
+    button { cursor: pointer; }
+    button:hover { background: #405442; }
+    #message {
+      position: fixed;
+      z-index: 2;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      min-height: 40px;
+    }
+    #insideHint { color: #c9b986; }
+  </style>
+</head>
+<body>
+  <canvas id="world"></canvas>
+  <div id="hud">
+    <div class="panel"><strong>Тихая долина</strong><br>WASD / стрелки — движение · E — взаимодействие</div>
+    <div class="panel" id="inventory">Дерево: 0 · Камень: 0</div>
+    <button id="backButton">В меню</button>
+  </div>
+  <div class="panel" id="message">Ты пришёл в долину. Исследуй поляну и найди старый дом.</div>
+  <script>
+    const canvas = document.getElementById("world");
+    const ctx = canvas.getContext("2d");
+    const TILE = 32;
+    const MAP_W = 80;
+    const MAP_H = 60;
+    const HOME = { x: 40, y: 30 };
+
+    let screenW = innerWidth;
+    let screenH = innerHeight;
+    let dpr = 1;
+    let tileSize = 32;
+    let cameraX = 0;
+    let cameraY = 0;
+    let inside = false;
+    let wood = 0;
+    let stone = 0;
+    let lastStep = 0;
+    let prompt = "";
+
+    const keys = {};
+    const player = { x: 40, y: 24, facing: "down" };
+
+    const trees = [
+      [34,20],[37,18],[44,18],[47,22],[32,26],[49,27],
+      [34,35],[38,39],[45,38],[50,34],[29,31],[53,30],
+      [25,22],[55,22],[28,40],[52,40],[40,14],[43,45],
+      [20,18],[60,26],[22,42],[61,37],[16,28],[65,31]
+    ];
+
+    const rocks = [
+      [35,23],[48,25],[31,34],[52,36],[23,30],[59,29],[42,43]
+    ];
+
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      screenW = innerWidth;
+      screenH = innerHeight;
+      canvas.width = Math.floor(screenW * dpr);
+      canvas.height = Math.floor(screenH * dpr);
+      canvas.style.width = screenW + "px";
+      canvas.style.height = screenH + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tileSize = Math.max(22, Math.min(42, screenH / 18));
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    function say(text) {
+      document.getElementById("message").textContent = text;
+    }
+
+    function updateInventory() {
+      document.getElementById("inventory").textContent =
+        "Дерево: " + wood + " · Камень: " + stone;
+    }
+
+    function screenPoint(x, y) {
+      return {
+        x: (x - cameraX) * tileSize,
+        y: (y - cameraY) * tileSize
+      };
+    }
+
+    function drawGrass() {
+      const startX = Math.floor(cameraX) - 1;
+      const startY = Math.floor(cameraY) - 1;
+      const cols = Math.ceil(screenW / tileSize) + 3;
+      const rows = Math.ceil(screenH / tileSize) + 3;
+
+      for (let y = startY; y < startY + rows; y++) {
+        for (let x = startX; x < startX + cols; x++) {
+          const p = screenPoint(x, y);
+          ctx.fillStyle = "#416b48";
+          ctx.fillRect(p.x, p.y, tileSize + 1, tileSize + 1);
+
+          const seed = Math.abs((x * 73856093) ^ (y * 19349663));
+          for (let i = 0; i < 3; i++) {
+            const ox = (seed + i * 11) % Math.max(8, tileSize - 5);
+            const oy = (seed * (i + 3) + i * 7) % Math.max(8, tileSize - 5);
+            ctx.fillStyle = i === 0 ? "#66864f" : "#52794a";
+            ctx.fillRect(p.x + ox, p.y + oy, 2, 2);
+          }
+        }
+      }
+
+      // Земляная тропа, ведущая к дому
+      ctx.fillStyle = "#8b7552";
+      const roadW = tileSize * 3.2;
+      const roadX = screenPoint(HOME.x, 0).x;
+      const roadY = screenPoint(0, HOME.y + 2).y;
+      ctx.fillRect(roadX - roadW / 2, 0, roadW, screenH);
+      ctx.fillRect(0, roadY - roadW / 2, screenW, roadW);
+    }
+
+    function drawTree(tx, ty) {
+      const p = screenPoint(tx + .5, ty + .5);
+      const s = tileSize / 32;
+
+      ctx.fillStyle = "#49372a";
+      ctx.fillRect(p.x - 5*s, p.y + 2*s, 10*s, 18*s);
+      ctx.fillStyle = "#1f4435";
+      ctx.fillRect(p.x - 14*s, p.y - 12*s, 28*s, 23*s);
+      ctx.fillStyle = "#2c5a40";
+      ctx.fillRect(p.x - 10*s, p.y - 18*s, 20*s, 12*s);
+      ctx.fillStyle = "#63804b";
+      ctx.fillRect(p.x - 6*s, p.y - 14*s, 4*s, 4*s);
+      ctx.fillRect(p.x + 5*s, p.y - 5*s, 3*s, 3*s);
+    }
+
+    function drawRock(tx, ty) {
+      const p = screenPoint(tx + .5, ty + .5);
+      const s = tileSize / 32;
+      ctx.fillStyle = "#737a77";
+      ctx.fillRect(p.x - 10*s, p.y - 6*s, 20*s, 14*s);
+      ctx.fillStyle = "#a0a49a";
+      ctx.fillRect(p.x - 6*s, p.y - 6*s, 8*s, 4*s);
+    }
+
+    function drawHouse() {
+      const p = screenPoint(HOME.x, HOME.y);
+      const s = tileSize / 32;
+      const x = p.x;
+      const y = p.y;
+
+      // Тень и каменный первый этаж
+      ctx.fillStyle = "rgba(18,25,20,.4)";
+      ctx.fillRect(x - 70*s, y + 38*s, 140*s, 12*s);
+      ctx.fillStyle = "#777b75";
+      ctx.fillRect(x - 58*s, y - 10*s, 116*s, 52*s);
+
+      for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 7; col++) {
+          const bx = x + (-54 + col*15 + (row%2)*4) * s;
+          const by = y + (-7 + row*9) * s;
+          ctx.fillStyle = (row+col)%3 === 0 ? "#a5a096" : "#85877e";
+          ctx.fillRect(bx, by, 11*s, 5*s);
+          ctx.fillStyle = "#535958";
+          ctx.fillRect(bx, by + 5*s, 11*s, 2*s);
+        }
+      }
+
+      // Высокая крыша
+      ctx.fillStyle = "#392820";
+      ctx.beginPath();
+      ctx.moveTo(x - 72*s, y - 7*s);
+      ctx.lineTo(x, y - 72*s);
+      ctx.lineTo(x + 72*s, y - 7*s);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#9c5d40";
+      ctx.beginPath();
+      ctx.moveTo(x - 64*s, y - 10*s);
+      ctx.lineTo(x, y - 65*s);
+      ctx.lineTo(x + 64*s, y - 10*s);
+      ctx.closePath();
+      ctx.fill();
+
+      for (let row = 0; row < 7; row++) {
+        const yy = y - (14 + row*7) * s;
+        const half = (55 - row*7) * s;
+        ctx.strokeStyle = row%2 ? "#c18459" : "#744732";
+        ctx.lineWidth = 2*s;
+        ctx.beginPath();
+        ctx.moveTo(x - half, yy);
+        ctx.lineTo(x + half, yy);
+        ctx.stroke();
+      }
+
+      // Конёк, труба, окно чердака
+      ctx.strokeStyle = "#422d24";
+      ctx.lineWidth = 6*s;
+      ctx.beginPath();
+      ctx.moveTo(x, y - 70*s);
+      ctx.lineTo(x, y - 8*s);
+      ctx.stroke();
+
+      ctx.fillStyle = "#525a5c";
+      ctx.fillRect(x + 31*s, y - 61*s, 15*s, 32*s);
+      ctx.fillStyle = "#343d3f";
+      ctx.fillRect(x + 28*s, y - 65*s, 21*s, 6*s);
+
+      ctx.fillStyle = "#3c3028";
+      ctx.fillRect(x - 9*s, y - 34*s, 18*s, 16*s);
+      ctx.fillStyle = "#87a5a1";
+      ctx.fillRect(x - 5*s, y - 30*s, 10*s, 9*s);
+
+      // Светящиеся окна
+      for (const wx of [-38, 38]) {
+        ctx.fillStyle = "#392c25";
+        ctx.fillRect(x + (wx-11)*s, y + 6*s, 22*s, 21*s);
+        ctx.fillStyle = "#e7b961";
+        ctx.fillRect(x + (wx-7)*s, y + 10*s, 14*s, 13*s);
+        ctx.fillStyle = "#49372a";
+        ctx.fillRect(x + (wx-1)*s, y + 10*s, 2*s, 13*s);
+        ctx.fillRect(x + (wx-7)*s, y + 15*s, 14*s, 2*s);
+      }
+
+      // Дверь, крыльцо и дорожка
+      ctx.fillStyle = "#382820";
+      ctx.fillRect(x - 13*s, y + 8*s, 26*s, 34*s);
+      ctx.fillStyle = "#a54438";
+      ctx.fillRect(x - 9*s, y + 11*s, 18*s, 31*s);
+      ctx.fillStyle = "#e4c174";
+      ctx.fillRect(x + 5*s, y + 26*s, 3*s, 3*s);
+      ctx.fillStyle = "#565b57";
+      ctx.fillRect(x - 17*s, y + 42*s, 34*s, 5*s);
+      ctx.fillStyle = "#8b7552";
+      ctx.fillRect(x - 12*s, y + 47*s, 24*s, 24*s);
+    }
+
+    function drawPlayer() {
+      const p = screenPoint(player.x, player.y);
+      const s = tileSize / 32;
+
+      ctx.fillStyle = "#222a2b";
+      ctx.fillRect(p.x - 7*s, p.y + 2*s, 14*s, 12*s);
+      ctx.fillStyle = "#d5b98c";
+      ctx.fillRect(p.x - 6*s, p.y - 10*s, 12*s, 12*s);
+      ctx.fillStyle = "#39484a";
+      ctx.fillRect(p.x - 7*s, p.y - 13*s, 14*s, 5*s);
+      ctx.fillStyle = "#282b29";
+      ctx.fillRect(p.x - 6*s, p.y + 12*s, 5*s, 5*s);
+      ctx.fillRect(p.x + 1*s, p.y + 12*s, 5*s, 5*s);
+    }
+
+    function drawInside() {
+      ctx.fillStyle = "#44372d";
+      ctx.fillRect(0, 0, screenW, screenH);
+      ctx.fillStyle = "#80664a";
+      ctx.fillRect(36, 36, screenW-72, screenH-72);
+
+      ctx.strokeStyle = "#a4875f";
+      ctx.lineWidth = 3;
+      for (let y = 80; y < screenH-40; y += 42) {
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.lineTo(screenW-40, y);
+        ctx.stroke();
+      }
+
+      // Окна и стол
+      ctx.fillStyle = "#31312c";
+      ctx.fillRect(80, 90, 62, 75);
+      ctx.fillRect(screenW-145, 90, 62, 75);
+      ctx.fillStyle = "#e2b665";
+      ctx.fillRect(87, 97, 48, 61);
+      ctx.fillRect(screenW-138, 97, 48, 61);
+      ctx.fillStyle = "#49372a";
+      ctx.fillRect(109, 97, 4, 61);
+      ctx.fillRect(screenW-116, 97, 4, 61);
+
+      ctx.fillStyle = "#4b3327";
+      ctx.fillRect(screenW/2-70, screenH/2-5, 140, 18);
+      ctx.fillRect(screenW/2-60, screenH/2+13, 12, 42);
+      ctx.fillRect(screenW/2+48, screenH/2+13, 12, 42);
+
+      ctx.fillStyle = "#30251f";
+      ctx.fillRect(screenW/2-30, screenH-115, 60, 75);
+      ctx.fillStyle = "#a54438";
+      ctx.fillRect(screenW/2-23, screenH-108, 46, 68);
+
+      ctx.fillStyle = "#eee8d8";
+      ctx.font = "16px system-ui";
+      ctx.textAlign = "center";
+      ctx.fillText("Внутри старого дома", screenW/2, 62);
+      ctx.fillText("Нажми E у двери, чтобы выйти", screenW/2, screenH-24);
+      ctx.textAlign = "left";
+      drawPlayer();
+    }
+
+    function collectResources() {
+      for (let i = trees.length - 1; i >= 0; i--) {
+        const [x,y] = trees[i];
+        if (Math.hypot(player.x-(x+.5), player.y-(y+.5)) < .8) {
+          trees.splice(i,1);
+          wood += 2;
+          say("Ты собрал 2 дерева.");
+          updateInventory();
+        }
+      }
+
+      for (let i = rocks.length - 1; i >= 0; i--) {
+        const [x,y] = rocks[i];
+        if (Math.hypot(player.x-(x+.5), player.y-(y+.5)) < .8) {
+          rocks.splice(i,1);
+          stone += 1;
+          say("Ты нашёл камень.");
+          updateInventory();
+        }
+      }
+    }
+
+    function interact() {
+      if (inside) {
+        inside = false;
+        player.x = HOME.x;
+        player.y = HOME.y + 2;
+        say("Ты вышел из дома.");
+        return;
+      }
+
+      if (Math.hypot(player.x-HOME.x, player.y-HOME.y) < 3.4) {
+        inside = true;
+        say("В доме тихо. Пахнет деревом и старым камином.");
+      } else {
+        say("Подойди к главной двери дома, чтобы войти.");
+      }
+    }
+
+    function draw() {
+      if (inside) {
+        drawInside();
+        return;
+      }
+
+      cameraX = player.x - screenW / (2 * tileSize);
+      cameraY = player.y - screenH / (2 * tileSize);
+
+      drawGrass();
+      for (const [x,y] of trees) drawTree(x,y);
+      for (const [x,y] of rocks) drawRock(x,y);
+      drawHouse();
+      drawPlayer();
+
+      if (Math.hypot(player.x-HOME.x, player.y-HOME.y) < 3.4) {
+        ctx.fillStyle = "rgba(20,26,23,.94)";
+        ctx.fillRect(screenW/2-145, screenH-82, 290, 40);
+        ctx.fillStyle = "#f0eadc";
+        ctx.font = "16px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText("Нажми E, чтобы войти в дом", screenW/2, screenH-57);
+        ctx.textAlign = "left";
+      }
+    }
+
+    function loop(time) {
+      if (!inside && time-lastStep > 110) {
+        let dx = 0;
+        let dy = 0;
+
+        if (keys.arrowleft || keys.a) dx = -0.16;
+        else if (keys.arrowright || keys.d) dx = 0.16;
+        else if (keys.arrowup || keys.w) dy = -0.16;
+        else if (keys.arrowdown || keys.s) dy = 0.16;
+
+        if (dx || dy) {
+          player.x = Math.max(1, Math.min(MAP_W-1, player.x+dx));
+          player.y = Math.max(1, Math.min(MAP_H-1, player.y+dy));
+          collectResources();
+        }
+        lastStep = time;
+      }
+
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    addEventListener("keydown", event => {
+      const key = event.key.toLowerCase();
+      keys[key] = true;
+      if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) {
+        event.preventDefault();
+      }
+      if (key === "e") interact();
+    });
+
+    addEventListener("keyup", event => {
+      keys[event.key.toLowerCase()] = false;
+    });
+
+    canvas.addEventListener("click", event => {
+      if (inside) return;
+      const rect = canvas.getBoundingClientRect();
+      const worldX = (event.clientX - rect.left) / tileSize + cameraX;
+      const worldY = (event.clientY - rect.top) / tileSize + cameraY;
+
+      if (Math.hypot(worldX-HOME.x, worldY-HOME.y) < 3.2 &&
+          Math.hypot(player.x-HOME.x, player.y-HOME.y) < 3.4) {
+        interact();
+      }
+    });
+
+    document.getElementById("backButton").addEventListener("click", () => {
+      window.location.href = "./";
+    });
+
+    updateInventory();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
