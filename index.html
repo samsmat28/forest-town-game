@@ -4,115 +4,52 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Тихая долина</title>
-  <link rel="stylesheet" href="style.css">
   <style>
     * { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #101722;
-  color: #eee8d8;
-  font-family: Georgia, "Times New Roman", serif;
-}
-
-.title-screen {
-  position: relative;
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
-  background: #17283a;
-}
-
-#scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
-.shade {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(7,12,19,.78), rgba(7,12,19,.34) 38%, transparent 76%),
-    linear-gradient(0deg, rgba(7,12,18,.28), transparent 55%);
-}
-
-.title-content, .intro {
-  position: absolute;
-  z-index: 2;
-  top: 17%;
-  left: 8%;
-  width: min(520px, 84vw);
-  text-shadow: 0 2px 14px #000b;
-  transition: opacity .45s, transform .45s;
-}
-
-.eyebrow {
-  color: #d7c58e;
-  font: 12px system-ui, sans-serif;
-  letter-spacing: .22em;
-}
-
-h1 {
-  margin: 12px 0;
-  font-size: clamp(44px, 7vw, 82px);
-  font-weight: 500;
-  line-height: 1;
-}
-
-h2 {
-  font-size: clamp(30px, 5vw, 54px);
-  font-weight: 500;
-}
-
-.subtitle, .intro p:not(.eyebrow) {
-  color: #e0dfd5;
-  font: 16px/1.6 system-ui, sans-serif;
-}
-
-button {
-  margin-top: 16px;
-  padding: 13px 28px;
-  border: 2px solid #392c20;
-  background: #b58a54;
-  color: #171714;
-  box-shadow: inset 0 0 0 2px #dfbc7d;
-  font: 600 16px system-ui, sans-serif;
-  cursor: pointer;
-}
-
-button:hover { background: #d0a76a; }
-
-.intro {
-  top: 27%;
-  opacity: 0;
-  transform: translateY(14px);
-  pointer-events: none;
-}
-
-.hidden {
-  opacity: 0;
-  transform: translateY(-12px);
-  pointer-events: none;
-}
-
-.intro.visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-@media (max-width: 650px) {
-  .title-content, .intro { left: 7%; top: 12%; }
-  .subtitle, .intro p:not(.eyebrow) { font-size: 14px; }
-}
-
+    html, body {
+      margin: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #101722; color: #eee8d8;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .title-screen { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #17283a; }
+    #scene { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+    .shade {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg,rgba(7,12,19,.78),rgba(7,12,19,.34) 38%,transparent 76%),
+                  linear-gradient(0deg,rgba(7,12,18,.28),transparent 55%);
+    }
+    .title-content, .intro, .mode-select {
+      position: absolute; z-index: 2; top: 17%; left: 8%;
+      width: min(540px,84vw); text-shadow: 0 2px 14px #000b;
+      transition: opacity .45s, transform .45s;
+    }
+    .eyebrow { color: #d7c58e; font: 12px system-ui,sans-serif; letter-spacing: .22em; }
+    h1 { margin: 12px 0; font-size: clamp(44px,7vw,82px); font-weight: 500; line-height: 1; }
+    h2 { font-size: clamp(30px,5vw,54px); font-weight: 500; margin: 10px 0; }
+    .subtitle, .intro p:not(.eyebrow), .mode-select p:not(.eyebrow) {
+      color: #e0dfd5; font: 16px/1.6 system-ui,sans-serif;
+    }
+    button {
+      margin: 12px 8px 0 0; padding: 13px 22px;
+      border: 2px solid #392c20; background: #b58a54; color: #171714;
+      box-shadow: inset 0 0 0 2px #dfbc7d; font: 600 16px system-ui,sans-serif; cursor: pointer;
+    }
+    button:hover { background: #d0a76a; }
+    .intro, .mode-select { top: 23%; opacity: 0; transform: translateY(14px); pointer-events: none; }
+    .mode-select { top: 19%; }
+    .hidden { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+    .visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .mode-card {
+      display: inline-block; vertical-align: top; width: min(235px, 42vw);
+      margin: 8px 8px 0 0; padding: 12px; border: 1px solid #9a916f;
+      background: rgba(25,32,29,.9);
+    }
+    .mode-card p { margin: 6px 0; font-size: 14px !important; }
+    @media (max-width: 650px) {
+      .title-content,.intro,.mode-select { left: 7%; top: 12%; }
+      .subtitle,.intro p:not(.eyebrow),.mode-select p:not(.eyebrow) { font-size: 14px; }
+      .mode-card { width: min(270px, 84vw); }
+    }
   </style>
 </head>
 <body>
@@ -129,8 +66,23 @@ button:hover { background: #d0a76a; }
 <section class="intro" id="intro">
   <p class="eyebrow">ГЛАВА ПЕРВАЯ</p>
   <h2>Дом у старой тропы</h2>
-  <p>Ты добрался до долины на закате. В окнах старого дома уже горел свет — хотя здесь, казалось, никто не живёт.</p>
+  <p>Ты добрался до долины на закате. На пороге старого дома лежит обрывок карты. На нём отмечены десять мест, где спрятаны части плана.</p>
   <button id="continueButton">Продолжить</button>
+</section>
+
+<section class="mode-select" id="modeSelect">
+  <p class="eyebrow">ВЫБЕРИ СВОЮ ИСТОРИЮ</p>
+  <h2>Режим игры</h2>
+  <div class="mode-card">
+    <strong>Выживание</strong>
+    <p>Ищи 10 частей чертежа, добывай ресурсы инструментами и строй дом по этапам.</p>
+    <button id="survivalButton">Выживание</button>
+  </div>
+  <div class="mode-card">
+    <strong>Креатив</strong>
+    <p>Исследуй большую карту и строй без поиска плана и нехватки материалов.</p>
+    <button id="creativeButton">Креатив</button>
+  </div>
 </section>
 
   </main>
@@ -139,339 +91,137 @@ button:hover { background: #d0a76a; }
     const ctx = canvas.getContext("2d");
     const art = document.createElement("canvas");
     const g = art.getContext("2d");
-    const AW = 480;
-    const AH = 270;
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let frame = 0;
-
-    const fireflies = Array.from({length: 44}, (_, i) => ({
-      x: (i * 97 + 31) % AW,
-      y: 112 + (i * 53) % 138,
-      phase: i * 1.31
+    const AW = 480, AH = 270;
+    let width = 0, height = 0, dpr = 1, frame = 0;
+    const fireflies = Array.from({length:44},(_,i)=>({
+      x:(i*97+31)%AW, y:112+(i*53)%138, phase:i*1.31
     }));
 
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      canvas.style.width = width + "px";
-      canvas.style.height = height + "px";
-      art.width = AW;
-      art.height = AH;
-      ctx.imageSmoothingEnabled = false;
-      g.imageSmoothingEnabled = false;
+    function resize(){
+      dpr=Math.min(window.devicePixelRatio||1,2);
+      width=innerWidth; height=innerHeight;
+      canvas.width=Math.floor(width*dpr); canvas.height=Math.floor(height*dpr);
+      canvas.style.width=width+"px"; canvas.style.height=height+"px";
+      art.width=AW; art.height=AH;
+      ctx.imageSmoothingEnabled=false; g.imageSmoothingEnabled=false;
     }
+    addEventListener("resize",resize); resize();
 
-    window.addEventListener("resize", resize);
-    resize();
-
-    function px(x, y, w, h, color) {
-      g.fillStyle = color;
-      g.fillRect(Math.round(x), Math.round(y), Math.ceil(w), Math.ceil(h));
+    function px(x,y,w,h,color){g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));}
+    function mountain(x,base,w,h,color,snow){
+      g.fillStyle=color;g.beginPath();g.moveTo(x,base);g.lineTo(x+w*.5,base-h);g.lineTo(x+w,base);g.closePath();g.fill();
+      g.fillStyle=snow;g.beginPath();g.moveTo(x+w*.5,base-h);g.lineTo(x+w*.34,base-h*.65);g.lineTo(x+w*.46,base-h*.74);g.lineTo(x+w*.58,base-h*.55);g.lineTo(x+w*.68,base-h*.68);g.closePath();g.fill();
     }
-
-    function mountain(x, base, w, h, color, snow) {
-      g.fillStyle = color;
-      g.beginPath();
-      g.moveTo(x, base);
-      g.lineTo(x + w * .5, base - h);
-      g.lineTo(x + w, base);
-      g.closePath();
-      g.fill();
-
-      g.fillStyle = snow;
-      g.beginPath();
-      g.moveTo(x + w * .5, base - h);
-      g.lineTo(x + w * .34, base - h * .65);
-      g.lineTo(x + w * .46, base - h * .74);
-      g.lineTo(x + w * .58, base - h * .55);
-      g.lineTo(x + w * .68, base - h * .68);
-      g.closePath();
-      g.fill();
-    }
-
-    function tree(x, y, s, colors) {
-      px(x - s * .08, y - s * .02, s * .16, s * .39, "#49382c");
-
-      for (let layer = 0; layer < 3; layer++) {
-        const yy = y - s * (.12 + layer * .2);
-        const half = s * (.35 - layer * .055);
-        px(x - half, yy, half * 2, s * .2, colors[layer]);
-        px(x - half + s * .06, yy - s * .045, half * 1.7, s * .07, colors[layer + 1] || colors[layer]);
+    function tree(x,y,s,colors){
+      px(x-s*.08,y-s*.02,s*.16,s*.39,"#49382c");
+      for(let layer=0;layer<3;layer++){
+        const yy=y-s*(.12+layer*.2),half=s*(.35-layer*.055);
+        px(x-half,yy,half*2,s*.2,colors[layer]);
+        px(x-half+s*.06,yy-s*.045,half*1.7,s*.07,colors[layer+1]||colors[layer]);
       }
-
-      px(x - s * .16, y - s * .42, s * .09, s * .05, "#789064");
-      px(x + s * .08, y - s * .31, s * .07, s * .05, "#6a8553");
+      px(x-s*.16,y-s*.42,s*.09,s*.05,"#789064");
+      px(x+s*.08,y-s*.31,s*.07,s*.05,"#6a8553");
     }
-
-    function house(x, y, s, lightOffset) {
-      // тень и каменный фундамент
-      px(x - s * .56, y + s * .47, s * 1.12, s * .09, "#19251f");
-      px(x - s * .48, y - s * .02, s * .96, s * .55, "#555d5d");
-
-      for (let row = 0; row < 5; row++) {
-        for (let col = 0; col < 8; col++) {
-          const bx = x - s * .45 + col * s * .115 + (row % 2) * s * .035;
-          const by = y + row * s * .095;
-          px(bx, by, s * .085, s * .045, (row + col) % 3 ? "#747a77" : "#94948a");
-          px(bx, by + s * .045, s * .085, s * .018, "#414846");
+    function house(x,y,s,lightOffset){
+      px(x-s*.56,y+s*.47,s*1.12,s*.09,"#19251f");
+      px(x-s*.48,y-s*.02,s*.96,s*.55,"#555d5d");
+      for(let row=0;row<5;row++)for(let col=0;col<8;col++){
+        const bx=x-s*.45+col*s*.115+(row%2)*s*.035,by=y+row*s*.095;
+        px(bx,by,s*.085,s*.045,(row+col)%3?"#747a77":"#94948a");
+        px(bx,by+s*.045,s*.085,s*.018,"#414846");
+      }
+      px(x-s*.25,y-s*.37,s*.5,s*.36,"#573a2d");
+      for(let row=0;row<4;row++)px(x-s*.23,y-s*.33+row*s*.075,s*.46,s*.035,row%2?"#9b6849":"#79503a");
+      g.fillStyle="#34241e";g.beginPath();g.moveTo(x-s*.63,y);g.lineTo(x,y-s*.72);g.lineTo(x+s*.63,y);g.closePath();g.fill();
+      g.fillStyle="#985a3f";g.beginPath();g.moveTo(x-s*.55,y-s*.035);g.lineTo(x,y-s*.65);g.lineTo(x+s*.55,y-s*.035);g.closePath();g.fill();
+      for(let row=0;row<7;row++){
+        const yy=y-s*(.09+row*.075),half=s*(.5-row*.067);
+        px(x-half,yy,half*2,s*.018,row%2?"#c18459":"#704431");
+        for(let col=-4;col<=4;col++){
+          const tx=x+col*s*.13+(row%2)*s*.06;
+          if(Math.abs(tx-x)<half)px(tx,yy-s*.05,s*.018,s*.05,"#d29a68");
         }
       }
-
-      // передний деревянный фронтон
-      px(x - s * .25, y - s * .37, s * .5, s * .36, "#573a2d");
-      for (let row = 0; row < 4; row++) {
-        px(x - s * .23, y - s * .33 + row * s * .075, s * .46, s * .035,
-          row % 2 ? "#9b6849" : "#79503a");
+      px(x-s*.028,y-s*.73,s*.056,s*.72,"#3b2821");
+      px(x+s*.29,y-s*.61,s*.13,s*.34,"#465052");
+      px(x+s*.27,y-s*.66,s*.17,s*.06,"#2c3638");
+      const smokeShift=(frame*.17+lightOffset*9)%18;
+      px(x+s*.32+smokeShift*.08,y-s*.72-smokeShift*.4,s*.09,s*.07,"rgba(201,210,199,.38)");
+      px(x+s*.36+smokeShift*.12,y-s*.82-smokeShift*.4,s*.07,s*.06,"rgba(201,210,199,.22)");
+      px(x-s*.1,y-s*.38,s*.2,s*.19,"#302722");
+      px(x-s*.065,y-s*.345,s*.13,s*.12,"#90a09a");
+      px(x-s*.015,y-s*.345,s*.03,s*.12,"#44352c");
+      const glow=.75+Math.sin(frame*.08+lightOffset)*.18;
+      for(const wx of[-.35,.35]){
+        px(x+s*(wx-.13),y+s*.15,s*.26,s*.26,"#302721");
+        g.fillStyle="rgba(246,190,96,"+glow+")";g.fillRect(x+s*(wx-.095),y+s*.18,s*.19,s*.2);
+        px(x+s*(wx-.015),y+s*.18,s*.03,s*.2,"#48372a");
+        px(x+s*(wx-.095),y+s*.265,s*.19,s*.03,"#48372a");
       }
-
-      // большая скатная крыша
-      g.fillStyle = "#34241e";
-      g.beginPath();
-      g.moveTo(x - s * .63, y);
-      g.lineTo(x, y - s * .72);
-      g.lineTo(x + s * .63, y);
-      g.closePath();
-      g.fill();
-
-      g.fillStyle = "#985a3f";
-      g.beginPath();
-      g.moveTo(x - s * .55, y - s * .035);
-      g.lineTo(x, y - s * .65);
-      g.lineTo(x + s * .55, y - s * .035);
-      g.closePath();
-      g.fill();
-
-      // отдельные пиксельные ряды черепицы
-      for (let row = 0; row < 7; row++) {
-        const yy = y - s * (.09 + row * .075);
-        const half = s * (.5 - row * .067);
-        px(x - half, yy, half * 2, s * .018, row % 2 ? "#c18459" : "#704431");
-
-        for (let col = -4; col <= 4; col++) {
-          const tx = x + col * s * .13 + (row % 2) * s * .06;
-          if (Math.abs(tx - x) < half) {
-            px(tx, yy - s * .05, s * .018, s * .05, "#d29a68");
-          }
-        }
-      }
-
-      // конёк и труба
-      px(x - s * .028, y - s * .73, s * .056, s * .72, "#3b2821");
-      px(x + s * .29, y - s * .61, s * .13, s * .34, "#465052");
-      px(x + s * .27, y - s * .66, s * .17, s * .06, "#2c3638");
-      px(x + s * .31, y - s * .59, s * .07, s * .04, "#818982");
-
-      // дым из трубы
-      const smokeShift = (frame * .17 + lightOffset * 9) % 18;
-      px(x + s * .32 + smokeShift * .08, y - s * .72 - smokeShift * .4, s * .09, s * .07, "rgba(201,210,199,.38)");
-      px(x + s * .36 + smokeShift * .12, y - s * .82 - smokeShift * .4, s * .07, s * .06, "rgba(201,210,199,.22)");
-
-      // чердачное окно
-      px(x - s * .1, y - s * .38, s * .2, s * .19, "#302722");
-      px(x - s * .065, y - s * .345, s * .13, s * .12, "#90a09a");
-      px(x - s * .015, y - s * .345, s * .03, s * .12, "#44352c");
-
-      // тёплые окна
-      const glow = .75 + Math.sin(frame * .08 + lightOffset) * .18;
-      for (const wx of [-.35, .35]) {
-        px(x + s * (wx - .13), y + s * .15, s * .26, s * .26, "#302721");
-        g.fillStyle = "rgba(246,190,96," + glow + ")";
-        g.fillRect(x + s * (wx - .095), y + s * .18, s * .19, s * .2);
-        px(x + s * (wx - .015), y + s * .18, s * .03, s * .2, "#48372a");
-        px(x + s * (wx - .095), y + s * .265, s * .19, s * .03, "#48372a");
-      }
-
-      // красная дверь и ступеньки
-      px(x - s * .12, y + s * .27, s * .24, s * .29, "#30251f");
-      px(x - s * .087, y + s * .3, s * .174, s * .26, "#a3483a");
-      px(x + s * .045, y + s * .42, s * .025, s * .03, "#f0ca73");
-      px(x - s * .16, y + s * .55, s * .32, s * .05, "#514b43");
-      px(x - s * .13, y + s * .6, s * .26, s * .035, "#76634a");
+      px(x-s*.12,y+s*.27,s*.24,s*.29,"#30251f");
+      px(x-s*.087,y+s*.3,s*.174,s*.26,"#a3483a");
+      px(x+s*.045,y+s*.42,s*.025,s*.03,"#f0ca73");
+      px(x-s*.16,y+s*.55,s*.32,s*.05,"#514b43");
+      px(x-s*.13,y+s*.6,s*.26,s*.035,"#76634a");
     }
-
-    function drawFire(x, y) {
-      const flicker = Math.sin(frame * .25 + x) * 1.5;
-      g.fillStyle = "rgba(255,152,55,.2)";
-      g.fillRect(x - 7, y - 10, 15, 15);
-      px(x - 4, y, 9, 3, "#49352a");
-      px(x - 1, y - 5 - flicker, 4, 7 + flicker, "#ff993b");
-      px(x + 1, y - 3 - flicker, 2, 4, "#ffe08a");
+    function drawFire(x,y){
+      const flicker=Math.sin(frame*.25+x)*1.5;
+      g.fillStyle="rgba(255,152,55,.2)";g.fillRect(x-7,y-10,15,15);
+      px(x-4,y,9,3,"#49352a");px(x-1,y-5-flicker,4,7+flicker,"#ff993b");px(x+1,y-3-flicker,2,4,"#ffe08a");
     }
-
-    function drawScene() {
-      frame++;
-      g.clearRect(0, 0, AW, AH);
-
-      const sky = g.createLinearGradient(0, 0, 0, AH);
-      sky.addColorStop(0, "#263e66");
-      sky.addColorStop(.42, "#7184a5");
-      sky.addColorStop(.52, "#3b5549");
-      sky.addColorStop(1, "#17291f");
-      g.fillStyle = sky;
-      g.fillRect(0, 0, AW, AH);
-
-      // звёзды и луна
-      for (let i = 0; i < 76; i++) {
-        const sx = (i * 61 + 17) % AW;
-        const sy = (i * 37 + 8) % 100;
-        px(sx, sy, i % 6 === 0 ? 2 : 1, i % 6 === 0 ? 2 : 1, i % 4 === 0 ? "#f2dfb0" : "#bdcbd5");
-      }
-      px(423, 17, 21, 21, "#e0d9b8");
-      px(419, 21, 21, 21, "#33476a");
-
-      // горы вдали
-      mountain(-22, 126, 118, 66, "#405477", "#d0d9df");
-      mountain(37, 126, 123, 92, "#2d4265", "#e0e4e3");
-      mountain(126, 126, 105, 61, "#405375", "#c5d0d9");
-      mountain(195, 126, 125, 82, "#304667", "#d5dce0");
-      mountain(320, 126, 112, 67, "#3a5072", "#cbd5dc");
-      px(0, 109, AW, 7, "rgba(202,214,220,.19)");
-
-      // дальний еловый лес
-      for (let x = -6; x < AW + 12; x += 13) {
-        tree(x, 151, 27, ["#24483d", "#315b48", "#1e4037"]);
-      }
-
-      // земля и дальний лесной край
-      px(0, 151, AW, AH - 151, "#294637");
-      px(0, 151, AW, 3, "#53684b");
-      for (let x = 0; x < 82; x += 13) {
-        tree(x + 5, 216, 39, ["#19392f", "#28513b", "#1e4034"]);
-        tree(AW - x - 5, 216, 39, ["#19392f", "#28513b", "#1e4034"]);
-      }
-
-      // река справа
-      g.fillStyle = "#315d76";
-      g.beginPath();
-      g.moveTo(329, 270);
-      g.lineTo(340, 239);
-      g.lineTo(367, 226);
-      g.lineTo(405, 229);
-      g.lineTo(480, 208);
-      g.lineTo(480, 270);
-      g.closePath();
-      g.fill();
-      px(353, 241, 36, 2, "#79a8b0");
-      px(402, 231, 42, 2, "#79a8b0");
-
-      // дорога
-      g.fillStyle = "#79664b";
-      g.beginPath();
-      g.moveTo(177, 270);
-      g.lineTo(200, 156);
-      g.lineTo(232, 156);
-      g.lineTo(260, 270);
-      g.closePath();
-      g.fill();
-      for (let i = 0; i < 20; i++) {
-        px(196 + (i * 13) % 45, 164 + (i * 19) % 95, 2, 1, "#9a8058");
-      }
-
-      // ограда с воротами
-      for (let x = 103; x < 360; x += 7) {
-        if (x > 223 && x < 248) continue;
-        px(x, 119, 4, 25, "#50382b");
-        px(x, 115, 4, 7, "#76543a");
-        px(x + 1, 113, 2, 3, "#9a7350");
-      }
-      px(103, 140, 120, 4, "#533a2b");
-      px(248, 140, 112, 4, "#533a2b");
-
-      // фермы и грядки
-      for (let j = 0; j < 3; j++) {
-        const x = 119 + j * 38;
-        const y = 188;
-        px(x, y, 29, 13, j === 1 ? "#695a38" : "#304735");
-        for (let i = 0; i < 6; i++) {
-          px(x + 3 + i * 4, y + 3, 2, 8, j === 1 ? "#c3a04d" : "#668044");
-        }
-      }
-
-      // деревья по бокам деревни
-      for (let x = 10; x < 93; x += 17) tree(x, 184, 34, ["#18372d", "#28513a", "#193d32"]);
-      for (let x = 382; x < 475; x += 17) tree(x, 184, 34, ["#18372d", "#28513a", "#193d32"]);
-
-      // дома и каменная башня
-      house(157, 151, 49, 1);
-      house(205, 148, 58, 2);
-
-      // каменная крепостная башня
-      px(280, 91, 47, 42, "#525a5e");
-      px(273, 84, 61, 11, "#6b7376");
-      for (let x = 275; x < 333; x += 9) px(x, 78, 5, 10, "#81888a");
-      px(296, 103, 15, 30, "#302927");
-      px(282, 98, 6, 6, "#d7a24f");
-      px(319, 98, 6, 6, "#d7a24f");
-      px(288, 113, 4, 12, "#936d4a");
-      px(315, 113, 4, 12, "#936d4a");
-
-      // флажки над воротами
-      const wave = Math.sin(frame * .2) * 2;
-      px(236, 96, 3, 19, "#49352a");
-      px(239, 97, 13 + wave, 5, "#a64b3c");
-      px(222, 107, 3, 15, "#49352a");
-      px(225, 108, 11 - wave, 4, "#c6a05d");
-
-      // костры
-      drawFire(132, 145);
-      drawFire(224, 142);
-      drawFire(265, 133);
-      drawFire(185, 164);
-
-      // светлячки
-      for (const f of fireflies) {
-        const x = (f.x + frame * .18) % AW;
-        const y = f.y + Math.sin(frame * .035 + f.phase) * 3;
-        const alpha = .35 + .6 * (.5 + .5 * Math.sin(frame * .11 + f.phase));
-        px(x, y, 2, 2, "rgba(255,222,136," + alpha + ")");
-      }
-
-      // мягкие края
-      const vignette = g.createRadialGradient(AW*.5, AH*.48, 45, AW*.5, AH*.5, 245);
-      vignette.addColorStop(0, "rgba(0,0,0,0)");
-      vignette.addColorStop(1, "rgba(0,0,0,.32)");
-      g.fillStyle = vignette;
-      g.fillRect(0, 0, AW, AH);
-
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = false;
-      ctx.clearRect(0, 0, width, height);
-      ctx.drawImage(art, 0, 0, AW, AH, 0, 0, width, height);
-      requestAnimationFrame(drawScene);
+    function drawScene(){
+      frame++;g.clearRect(0,0,AW,AH);
+      const sky=g.createLinearGradient(0,0,0,AH);
+      sky.addColorStop(0,"#263e66");sky.addColorStop(.42,"#7184a5");sky.addColorStop(.52,"#3b5549");sky.addColorStop(1,"#17291f");
+      g.fillStyle=sky;g.fillRect(0,0,AW,AH);
+      for(let i=0;i<76;i++){const sx=(i*61+17)%AW,sy=(i*37+8)%100;px(sx,sy,i%6===0?2:1,i%6===0?2:1,i%4===0?"#f2dfb0":"#bdcbd5");}
+      px(423,17,21,21,"#e0d9b8");px(419,21,21,21,"#33476a");
+      mountain(-22,126,118,66,"#405477","#d0d9df");mountain(37,126,123,92,"#2d4265","#e0e4e3");
+      mountain(126,126,105,61,"#405375","#c5d0d9");mountain(195,126,125,82,"#304667","#d5dce0");
+      mountain(320,126,112,67,"#3a5072","#cbd5dc");px(0,109,AW,7,"rgba(202,214,220,.19)");
+      for(let x=-6;x<AW+12;x+=13)tree(x,151,27,["#24483d","#315b48","#1e4037"]);
+      px(0,151,AW,AH-151,"#294637");px(0,151,AW,3,"#53684b");
+      for(let x=0;x<82;x+=13){tree(x+5,216,39,["#19392f","#28513b","#1e4034"]);tree(AW-x-5,216,39,["#19392f","#28513b","#1e4034"]);}
+      g.fillStyle="#315d76";g.beginPath();g.moveTo(329,270);g.lineTo(340,239);g.lineTo(367,226);g.lineTo(405,229);g.lineTo(480,208);g.lineTo(480,270);g.closePath();g.fill();
+      px(353,241,36,2,"#79a8b0");px(402,231,42,2,"#79a8b0");
+      g.fillStyle="#79664b";g.beginPath();g.moveTo(177,270);g.lineTo(200,156);g.lineTo(232,156);g.lineTo(260,270);g.closePath();g.fill();
+      for(let i=0;i<20;i++)px(196+(i*13)%45,164+(i*19)%95,2,1,"#9a8058");
+      for(let x=103;x<360;x+=7){if(x>223&&x<248)continue;px(x,119,4,25,"#50382b");px(x,115,4,7,"#76543a");px(x+1,113,2,3,"#9a7350");}
+      px(103,140,120,4,"#533a2b");px(248,140,112,4,"#533a2b");
+      for(let j=0;j<3;j++){const x=119+j*38,y=188;px(x,y,29,13,j===1?"#695a38":"#304735");for(let i=0;i<6;i++)px(x+3+i*4,y+3,2,8,j===1?"#c3a04d":"#668044");}
+      for(let x=10;x<93;x+=17)tree(x,184,34,["#18372d","#28513a","#193d32"]);
+      for(let x=382;x<475;x+=17)tree(x,184,34,["#18372d","#28513a","#193d32"]);
+      house(157,151,49,1);house(205,148,58,2);
+      px(280,91,47,42,"#525a5e");px(273,84,61,11,"#6b7376");
+      for(let x=275;x<333;x+=9)px(x,78,5,10,"#81888a");
+      px(296,103,15,30,"#302927");px(282,98,6,6,"#d7a24f");px(319,98,6,6,"#d7a24f");
+      px(288,113,4,12,"#936d4a");px(315,113,4,12,"#936d4a");
+      const wave=Math.sin(frame*.2)*2;px(236,96,3,19,"#49352a");px(239,97,13+wave,5,"#a64b3c");
+      px(222,107,3,15,"#49352a");px(225,108,11-wave,4,"#c6a05d");
+      drawFire(132,145);drawFire(224,142);drawFire(265,133);drawFire(185,164);
+      for(const f of fireflies){const x=(f.x+frame*.18)%AW,y=f.y+Math.sin(frame*.035+f.phase)*3,alpha=.35+.6*(.5+.5*Math.sin(frame*.11+f.phase));px(x,y,2,2,"rgba(255,222,136,"+alpha+")");}
+      const vignette=g.createRadialGradient(AW*.5,AH*.48,45,AW*.5,AH*.5,245);
+      vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.32)");
+      g.fillStyle=vignette;g.fillRect(0,0,AW,AH);
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,width,height);
+      ctx.drawImage(art,0,0,AW,AH,0,0,width,height);requestAnimationFrame(drawScene);
     }
-
     requestAnimationFrame(drawScene);
 
-    document.getElementById("startButton").addEventListener("click", () => {
+    document.getElementById("startButton").addEventListener("click",()=>{
       document.getElementById("titleContent").classList.add("hidden");
       document.getElementById("intro").classList.add("visible");
     });
-
-  document.getElementById("continueButton").addEventListener("click", () => {
-  const intro = document.getElementById("intro");
-  intro.innerHTML = `
-    <p class="eyebrow">ВЫБЕРИ РЕЖИМ</p>
-    <h2>Как начнётся твоя история?</h2>
-    <p>В выживании ресурсы и строительство требуют времени. В креативе можно свободно исследовать и строить.</p>
-    <button id="survivalButton">Выживание</button>
-    <button id="creativeButton">Креатив</button>
-  `;
-
-  document.getElementById("survivalButton").addEventListener("click", () => {
-    window.location.href = "play.html?mode=survival";
-  });
-
-  document.getElementById("creativeButton").addEventListener("click", () => {
-    window.location.href = "play.html?mode=creative";
-  });
-});
-
-    
+    document.getElementById("continueButton").addEventListener("click",()=>{
+      document.getElementById("intro").classList.remove("visible");
+      document.getElementById("modeSelect").classList.add("visible");
+    });
+    document.getElementById("survivalButton").addEventListener("click",()=>{
+      window.location.href="play.html?mode=survival";
+    });
+    document.getElementById("creativeButton").addEventListener("click",()=>{
+      window.location.href="play.html?mode=creative";
+    });
   </script>
 </body>
 </html>
