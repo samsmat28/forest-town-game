@@ -1,1 +1,99 @@
 
+{
+box-sizing: border-box;
+}
+
+body {
+margin: 0;
+overflow: hidden;
+background: #171d1b;
+color: #e9e4d7;
+font: 15px system-ui, sans-serif;
+}
+canvas {
+display: block;
+width: 100vw;
+height: 100vh;
+image-rendering: pixelated;
+}
+#top,
+#bottom {
+position: fixed;
+left: 16px;
+right: 16px;
+z-index: 2;
+display: flex;
+align-items: center;
+gap: 10px;
+flex-wrap: wrap;
+pointer-events: none;
+}
+#top {
+top: 12px;
+}
+#bottom {
+bottom: 12px;
+}
+.panel,
+button {
+pointer-events: auto;
+padding: 9px 12px;
+border: 1px solid #718168;
+background: rgba(25, 32, 29, 0.94);
+color: #eee8d8;
+font: inherit;
+}
+h1 {
+margin: 0;
+font-size: 19px;
+}
+#hint {
+color: #c4cbbd;
+}
+button {
+cursor: pointer;
+}
+button:hover {
+background: #405442;
+}
+#message {
+flex: 1 1 240px;
+min-height: 39px;
+}
+#shopPanel {
+position: fixed;
+z-index: 4;
+top: 50%;
+left: 50%;
+display: none;
+width: min(390px, calc(100vw - 28px));
+padding: 18px;
+transform: translate(-50%, -50%);
+border: 1px solid #9a916f;
+background: #202a25;
+box-shadow: 0 12px 50px #000b;
+}
+#shopPanel h2 {
+margin: 0 0 8px;
+}
+#shopPanel p {
+color: #c4cbbd;
+}
+#closeShop {
+float: right;
+}
+@media (max-width: 650px) {
+#top,
+#bottom {
+right: 8px;
+left: 8px;
+}
+.panel,
+button {
+padding: 7px 9px;
+font-size: 13px;
+}
+#hint {
+display: none;
+}
+}
