@@ -94,9 +94,9 @@ function drawTree(tileX, tileY) {
 const p = worldToScreen(tileX + 0.5, tileY + 0.5);
 const s = scale;
 ctx.fillStyle = "#493b2c";
-ctx.fillRect(p.x - 5s, p.y + 3s, 10s, 17s);
+ctx.fillRect(p.x - 5*s, p.y + 3*s, 10*s, 17*s);
 ctx.fillStyle = "#254734";
-ctx.fillRect(p.x - 14s, p.y - 10s, 28s, 23s);
+ctx.fillRect(p.x - 14*s, p.y - 10*s, 28*s, 23*s);
 ctx.fillStyle = "#315b3c";
 ctx.fillRect(p.x - 10*s, p.y - 16*s, 20*s, 12*s);
 ctx.fillStyle = "#66804a";
