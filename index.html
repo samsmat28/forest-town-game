@@ -452,13 +452,10 @@ button:hover { background: #d0a76a; }
       document.getElementById("intro").classList.add("visible");
     });
 
-    document.getElementById("continueButton").addEventListener("click", () => {
-      document.getElementById("intro").innerHTML =
-        '<p class="eyebrow">ТВОЯ ИСТОРИЯ</p>' +
-        '<h2>Долина просыпается</h2>' +
-        '<p>Здесь появится сама игра. Это вступительный экран.</p>' +
-        '<button onclick="location.reload()">В меню</button>';
-    });
+   document.getElementById("continueButton").addEventListener("click", () => {
+  window.location.href = "play.html";
+});
+    
   </script>
 </body>
 </html>
