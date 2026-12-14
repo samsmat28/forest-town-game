@@ -7,29 +7,38 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game"></canvas>
-  <div id="top">
-    <div class="panel">
-      <h1>Тихая долина</h1>
-      <span id="hint">WASD/стрелки — идти · E — войти/выйти</span>
+  <main class="title-screen">
+    <div class="night-scene" aria-hidden="true">
+      <div class="moon"></div>
+      <div class="stars"></div>
+      <div class="distant-trees"></div>
+      <div class="forest"></div>
+      <div class="path"></div>
+      <div class="title-house">
+        <div class="chimney"></div>
+        <div class="roof"></div>
+        <div class="house-front">
+          <div class="window window-left"></div>
+          <div class="door"></div>
+          <div class="window window-right"></div>
+        </div>
+      </div>
+      <div class="fireflies"></div>
+      <div class="vignette"></div>
     </div>
-<div class="panel" id="status"></div>
-<button id="openShop">Магазин</button>
-<button id="story">Записка</button>
+<section class="title-content">
+  <p class="eyebrow">ИСТОРИЯ НАЧИНАЕТСЯ В ЛЕСУ</p>
+  <h1>Тихая долина</h1>
+  <p class="subtitle">Найди дом. Построй свой мир. Узнай, что скрывает лес.</p>
+  <button id="startButton">Начать игру</button>
+  <p class="menu-note">Исследуй в своём темпе</p>
+</section>
 
-  </div>
-  <div id="bottom">
-    <div class="panel" id="message">
-      Ты приехал в долину. Старый дом стоит у лесной тропы.
-    </div>
-  </div>
-  <div id="shopPanel">
-    <button id="closeShop">Закрыть</button>
-    <h2>Магазин построек</h2>
-    <p>Выбери дом, затем щёлкни по свободному месту на карте.</p>
-    <button id="buyHouse">Купить деревянный дом — дерево: 5, камень: 2</button>
-    <p>Собирай ресурсы, подходя к деревьям и камням.</p>
-  </div>
-  <script src="game.js"></script>
+  </main>
+  <script>
+    document.getElementById("startButton").addEventListener("click", function () {
+      alert("Меню готово! Следующим шагом подключим сюда саму игру.");
+    });
+  </script>
 </body>
 </html>
