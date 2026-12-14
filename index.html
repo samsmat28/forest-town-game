@@ -6,15 +6,216 @@
   <meta name="theme-color" content="#101714">
   <title>Тихий сигнал — Выживание</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    .game-screen {
+      position: fixed;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 18px;
+      background: #101714;
+      color: #e8e8d9;
+      font-family: "IBM Plex Mono", monospace;
+    }
+.game-screen[hidden] { display: none; }
+
+.game-topbar, .game-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(209,224,193,.2);
+  background: rgba(13,20,17,.92);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+.game-topbar strong { color: #a7bd83; }
+
+.game-world {
+  position: relative;
+  min-height: 0;
+  margin: 12px 0;
+  overflow: hidden;
+  border: 2px solid #536348;
+  background:
+    radial-gradient(ellipse at 42% 72%, rgba(196,174,113,.42), transparent 21%),
+    linear-gradient(180deg, #71847b 0 15%, #4b6552 15% 34%, #38523b 34% 67%, #293b2c 67% 100%);
+  image-rendering: pixelated;
+}
+
+.game-world::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: .46;
+  background:
+    radial-gradient(ellipse at 12% 35%, #18291e 0 7%, transparent 7.5%),
+    radial-gradient(ellipse at 24% 43%, #203323 0 9%, transparent 9.5%),
+    radial-gradient(ellipse at 82% 37%, #17271d 0 10%, transparent 10.5%),
+    radial-gradient(ellipse at 93% 58%, #1b2b20 0 12%, transparent 12.5%),
+    radial-gradient(ellipse at 14% 82%, #17271d 0 11%, transparent 11.5%),
+    radial-gradient(ellipse at 72% 78%, #1a2a1e 0 12%, transparent 12.5%);
+}
+
+.shore {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 23%;
+  background: repeating-linear-gradient(175deg, #a79568 0 12px, #927e56 12px 20px);
+  clip-path: polygon(0 28%, 14% 12%, 28% 30%, 43% 8%, 59% 28%, 72% 11%, 88% 24%, 100% 9%, 100% 100%, 0 100%);
+}
+
+.water {
+  position: absolute;
+  right: -5%;
+  bottom: -7%;
+  width: 35%;
+  height: 44%;
+  border-radius: 50% 0 0 0;
+  background: repeating-linear-gradient(0deg, #3c6670 0 8px, #47727a 8px 13px);
+  opacity: .9;
+}
+
+.wreck {
+  position: absolute;
+  left: 58%;
+  bottom: 18%;
+  width: 86px;
+  height: 28px;
+  transform: rotate(-12deg);
+  background: #493d30;
+  box-shadow: 9px -16px 0 -7px #62503c, -15px 7px 0 -8px #2c3028;
+}
+
+.tree {
+  position: absolute;
+  width: 22px;
+  height: 44px;
+  background: #1c2b20;
+  clip-path: polygon(50% 0, 100% 65%, 68% 65%, 100% 100%, 0 100%, 32% 65%, 0 65%);
+  opacity: .9;
+}
+
+.tree::after {
+  content: "";
+  position: absolute;
+  left: 9px;
+  bottom: -6px;
+  width: 4px;
+  height: 14px;
+  background: #4a3b2b;
+}
+
+.tree-one { left: 12%; top: 31%; transform: scale(1.5); }
+.tree-two { left: 23%; top: 48%; transform: scale(1.2); }
+.tree-three { right: 14%; top: 30%; transform: scale(1.8); }
+.tree-four { right: 27%; top: 48%; transform: scale(1.3); }
+
+.player {
+  position: absolute;
+  z-index: 2;
+  left: 45%;
+  top: 57%;
+  width: 22px;
+  height: 34px;
+  background: #b8b995;
+  border: 3px solid #252b25;
+  box-shadow: 0 8px 0 -3px rgba(0,0,0,.4);
+  transition: left .12s linear, top .12s linear;
+}
+
+.player::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 2px;
+  width: 12px;
+  height: 11px;
+  background: #d3b18a;
+  border: 2px solid #252b25;
+}
+
+.pickup {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid rgba(240,230,190,.65);
+  background: rgba(17,25,18,.78);
+  color: #e2d59a;
+  font-size: 16px;
+  animation: pickupPulse 1.7s infinite;
+}
+
+.pickup-log { left: 32%; top: 66%; }
+.pickup-water { left: 68%; top: 72%; color: #94cbd0; }
+
+.world-hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 12px;
+  border: 1px solid rgba(220,230,200,.22);
+  background: rgba(10,16,12,.82);
+  color: #d7ddc9;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.game-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: #a9b5a2;
+  font-size: 10px;
+}
+
+.inventory { color: #c9d0bd; }
+.inventory span { color: #a7bd83; }
+
+.game-action {
+  padding: 9px 12px;
+  border: 1px solid #71865d;
+  background: #34432e;
+  color: #e8e8d9;
+  cursor: pointer;
+  font: inherit;
+}
+
+.game-action:hover { background: #4e6242; }
+
+@keyframes pickupPulse {
+  50% { transform: translateY(-3px); filter: brightness(1.35); }
+}
+
+@media (max-width: 650px) {
+  .game-screen { padding: 8px; }
+  .game-topbar, .game-bottombar { padding: 10px; font-size: 9px; }
+  .game-controls { display: none; }
+  .game-world { margin: 8px 0; }
+  .game-action { padding: 8px; font-size: 9px; }
+}
+
+  </style>
 </head>
 <body>
   <main class="menu-screen">
     <div class="scene" aria-hidden="true">
       <div class="moon"></div>
       <div class="mountains"></div>
-      <div class="tower">
-        <span class="tower-light"></span>
-      </div>
+      <div class="tower"><span class="tower-light"></span></div>
       <div class="forest forest-back"></div>
       <div class="forest forest-front"></div>
       <div class="fog fog-one"></div>
@@ -23,19 +224,15 @@
     </div>
 <section class="menu-panel" aria-label="Главное меню">
   <p class="eyebrow"><span class="signal-dot"></span> СИГНАЛ НЕИЗВЕСТЕН</p>
-
   <h1>ТИХИЙ<br><span>СИГНАЛ</span></h1>
   <p class="tagline">Остров молчит. Рация — нет.</p>
-
   <nav class="menu-buttons">
     <button class="menu-button primary" id="new-game">Новая игра <span>›</span></button>
     <button class="menu-button" id="continue-game" disabled>Продолжить <small>НЕТ СОХРАНЕНИЯ</small></button>
     <button class="menu-button" id="settings-button">Настройки <span>＋</span></button>
   </nav>
-
   <div class="menu-footer">
-    <span>ОДИНОЧНОЕ ВЫЖИВАНИЕ</span>
-    <span>ВЕРСИЯ 0.1</span>
+    <span>ОДИНОЧНОЕ ВЫЖИВАНИЕ</span><span>ВЕРСИЯ 0.1</span>
   </div>
 </section>
 
@@ -43,7 +240,6 @@
   <span class="radio-icon">⌁</span>
   <span>...если слышишь меня,<br>не иди к вышке ночью.</span>
 </div>
-
 <div class="corner-note" aria-hidden="true">ДЕНЬ 01&nbsp; / &nbsp;06:42</div>
 
 <section class="modal" id="story-modal" hidden aria-labelledby="story-title">
@@ -67,13 +263,55 @@
   </div>
 </section>
 
+<section class="game-screen" id="game-screen" hidden aria-label="Игровая сцена">
+  <header class="game-topbar">
+    <strong>ТИХИЙ СИГНАЛ</strong>
+    <span>БЕРЕГ КРУШЕНИЯ · ДЕНЬ 1 · 06:42</span>
+    <button class="game-action" id="return-menu">В меню</button>
+  </header>
+
+  <div class="game-world" id="game-world" aria-label="Берег острова">
+    <div class="water"></div>
+    <div class="shore"></div>
+    <div class="tree tree-one"></div>
+    <div class="tree tree-two"></div>
+    <div class="tree tree-three"></div>
+    <div class="tree tree-four"></div>
+    <div class="wreck"></div>
+    <div class="pickup pickup-log" data-item="wood" title="Ветка">▰</div>
+    <div class="pickup pickup-water" data-item="water" title="Бутылка воды">♧</div>
+    <div class="player" id="player" aria-label="Персонаж"></div>
+    <div class="world-hint" id="world-hint">Ты очнулся на берегу. Найди припасы и осмотрись.<br>Движение: WASD / стрелки · Подбери предмет: E</div>
+  </div>
+
+  <footer class="game-bottombar">
+    <div class="game-controls">WASD / ↑↓←→ — движение &nbsp; · &nbsp; E — подобрать рядом</div>
+    <div class="inventory">СОБРАНО: <span id="wood-count">0</span> веток · <span id="water-count">0</span> воды</div>
+    <button class="game-action" id="collect-item">Подобрать рядом [E]</button>
+  </footer>
+</section>
+
+<section class="modal" id="settings-modal-duplicate" hidden></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   </main>
   <script>
     const storyModal = document.getElementById("story-modal");
     const settingsModal = document.getElementById("settings-modal");
+    const gameScreen = document.getElementById("game-screen");
+    const menuPanel = document.querySelector(".menu-panel");
+    const sceneDecor = document.querySelector(".scene");
+    const radioCaption = document.querySelector(".radio-caption");
+    const cornerNote = document.querySelector(".corner-note");
     const toast = document.getElementById("toast");
+    const player = document.getElementById("player");
+    const world = document.getElementById("game-world");
+    const hint = document.getElementById("world-hint");
+
+    let playerX = 45;
+    let playerY = 57;
+    let wood = 0;
+    let water = 0;
 
     document.getElementById("new-game").addEventListener("click", () => {
       storyModal.hidden = false;
@@ -81,7 +319,23 @@
 
     document.getElementById("begin-game").addEventListener("click", () => {
       storyModal.hidden = true;
-      showToast("Скоро: начало истории и первая игровая сцена");
+      menuPanel.hidden = true;
+      sceneDecor.hidden = true;
+      radioCaption.hidden = true;
+      cornerNote.hidden = true;
+      gameScreen.hidden = false;
+      playerX = 45;
+      playerY = 57;
+      updatePlayer();
+      hint.innerHTML = "Ты очнулся на берегу. Найди припасы и осмотрись.<br>Движение: WASD / стрелки · Подбери предмет: E";
+    });
+
+    document.getElementById("return-menu").addEventListener("click", () => {
+      gameScreen.hidden = true;
+      menuPanel.hidden = false;
+      sceneDecor.hidden = false;
+      radioCaption.hidden = false;
+      cornerNote.hidden = false;
     });
 
     document.getElementById("settings-button").addEventListener("click", () => {
@@ -93,25 +347,66 @@
     });
 
     for (const modal of [storyModal, settingsModal]) {
-      modal.addEventListener("click", (event) => {
+      modal.addEventListener("click", event => {
         if (event.target === modal) modal.hidden = true;
       });
     }
 
-    document.addEventListener("keydown", (event) => {
+    document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         storyModal.hidden = true;
         settingsModal.hidden = true;
       }
+
+      if (gameScreen.hidden) return;
+      const key = event.key.toLowerCase();
+      const step = 2.2;
+      if (key === "w" || key === "arrowup") playerY -= step;
+      else if (key === "s" || key === "arrowdown") playerY += step;
+      else if (key === "a" || key === "arrowleft") playerX -= step;
+      else if (key === "d" || key === "arrowright") playerX += step;
+      else if (key === "e") collectNearby();
+      else return;
+
+      event.preventDefault();
+      playerX = Math.max(3, Math.min(94, playerX));
+      playerY = Math.max(8, Math.min(82, playerY));
+      updatePlayer();
     });
 
-    let toastTimer;
-    function showToast(message) {
-      toast.textContent = message;
-      toast.classList.add("visible");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("visible"), 2800);
+    function updatePlayer() {
+      player.style.left = playerX + "%";
+      player.style.top = playerY + "%";
     }
+
+    function collectNearby() {
+      const pickups = [...world.querySelectorAll(".pickup")];
+      const nearby = pickups.find(item => {
+        const rect = item.getBoundingClientRect();
+        const worldRect = world.getBoundingClientRect();
+        const itemX = ((rect.left + rect.width / 2 - worldRect.left) / worldRect.width) * 100;
+        const itemY = ((rect.top + rect.height / 2 - worldRect.top) / worldRect.height) * 100;
+        return Math.abs(itemX - playerX) < 9 && Math.abs(itemY - playerY) < 12;
+      });
+
+      if (!nearby) {
+        hint.textContent = "Рядом ничего нет. Осмотрись у обломков.";
+        return;
+      }
+
+      if (nearby.dataset.item === "wood") {
+        wood++;
+        document.getElementById("wood-count").textContent = wood;
+        hint.textContent = "Ты подобрал крепкую ветку. Она может пригодиться.";
+      } else {
+        water++;
+        document.getElementById("water-count").textContent = water;
+        hint.textContent = "Ты нашёл немного воды. Пока это хорошая новость.";
+      }
+      nearby.remove();
+    }
+
+    document.getElementById("collect-item").addEventListener("click", collectNearby);
   </script>
 </body>
 </html>
