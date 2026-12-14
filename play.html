@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Тихая долина — игра</title>
+<title>Тихая долина — остров</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17251e;color:#eee8d8;font:15px system-ui,sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#17323a;color:#eee8d8;font:15px system-ui,sans-serif}
 canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated;cursor:crosshair}
 #hud{position:fixed;z-index:2;top:10px;left:10px;right:10px;display:flex;gap:7px;flex-wrap:wrap;align-items:flex-start;pointer-events:none}
 .panel,button{padding:8px 11px;border:1px solid #718168;background:rgba(25,32,29,.94);color:#eee8d8;font:inherit}
@@ -16,76 +16,74 @@ button:hover{background:#405442}
 #message{position:fixed;z-index:3;bottom:10px;left:10px;right:10px;min-height:40px}
 #questPanel{position:fixed;right:12px;top:115px;z-index:2;width:min(290px,40vw);max-height:42vh;overflow:auto;display:none}
 #inventoryPanel{position:fixed;left:12px;bottom:64px;z-index:2;display:none;min-width:220px}
-#dialogShade{position:fixed;inset:0;z-index:4;background:rgba(5,9,10,.5);display:none;align-items:flex-end;justify-content:center;padding:20px}
+#dialogShade{position:fixed;inset:0;z-index:4;background:rgba(5,9,10,.58);display:none;align-items:flex-end;justify-content:center;padding:20px}
 #dialog{width:min(720px,100%);background:rgba(24,31,29,.98);border:1px solid #c1a66e;padding:18px 20px;box-shadow:0 10px 40px #0009}
 #speaker{color:#d7c58e;font-size:12px;letter-spacing:.16em;margin:0 0 8px}
 #dialogText{margin:0;line-height:1.55}
 #dialogNext{float:right;margin-top:12px}
-#buildPanel{display:none;position:fixed;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(390px,90vw);padding:16px;background:#202a25;border:1px solid #9a916f}
+#buildPanel{display:none;position:fixed;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(410px,90vw);padding:16px;background:#202a25;border:1px solid #9a916f}
 #buildPanel h2{margin:0 0 8px}
 #buildProgress{margin:8px 0;color:#d7c58e}
+#contextPanel{position:fixed;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,90vw);padding:18px;background:#202a25;border:1px solid #9a916f;display:none}
 @media(max-width:650px){#questPanel{top:auto;bottom:120px;width:210px;font-size:12px}.panel,button{font-size:13px;padding:7px 8px}#message{font-size:13px}}
 </style>
 </head>
 <body>
 <canvas id="world"></canvas>
 <div id="hud">
-  <div class="panel"><strong>Тихая долина</strong><br><span id="controls">WASD / стрелки — движение · клик — идти</span></div>
-  <div class="panel" id="inventory">Дерево: 0 · Камень: 0</div>
-  <button id="modeButton">Режим</button>
+  <div class="panel"><strong>Тихая долина</strong><br><span id="controls"></span></div>
+  <div class="panel" id="inventory">Ресурсы</div>
+  <button id="modeButton"></button>
   <button id="questButton">Журнал</button>
   <button id="inventoryButton">Инвентарь</button>
   <button id="buildButton">Строить</button>
   <button id="backButton">В меню</button>
 </div>
-<div class="panel" id="questPanel">
-  <strong>Журнал экспедиции</strong>
-  <div id="questText"></div>
-</div>
+<div class="panel" id="questPanel"><strong>Журнал острова</strong><div id="questText"></div></div>
 <div class="panel" id="inventoryPanel"></div>
-<div class="panel" id="message">Ты пришёл в долину.</div>
-<div id="dialogShade">
-  <div id="dialog">
-    <p id="speaker">ПУТЕВЫЕ ЗАМЕТКИ</p>
-    <p id="dialogText"></p>
-    <button id="dialogNext">Дальше</button>
-  </div>
-</div>
+<div class="panel" id="message">Ты пришёл на остров.</div>
+<div id="dialogShade"><div id="dialog">
+  <p id="speaker">ПУТЕВЫЕ ЗАМЕТКИ</p><p id="dialogText"></p>
+  <button id="dialogNext">Дальше</button>
+</div></div>
 <div id="buildPanel">
   <button id="closeBuild" style="float:right">Закрыть</button>
-  <h2>План дома</h2>
-  <p id="buildInfo">Собери все части чертежа, чтобы начать строительство.</p>
-  <div id="buildProgress"></div>
-  <button id="advanceBuild">Начать этап</button>
+  <h2 id="buildTitle">Восстановление</h2>
+  <p id="buildInfo"></p><div id="buildProgress"></div>
+  <button id="advanceBuild">Выполнить этап</button>
+</div>
+<div id="contextPanel">
+  <strong id="contextTitle"></strong>
+  <p id="contextText"></p>
+  <button id="contextAction">Осмотреть</button>
+  <button id="contextClose">Закрыть</button>
 </div>
 <script>
 const canvas=document.getElementById("world");
 const ctx=canvas.getContext("2d");
-const TILE=32,MAP_W=150,MAP_H=120,HOME={x:75,y:60};
+const MAP_W=112,MAP_H=88,HOME={x:56,y:48};
 let screenW=innerWidth,screenH=innerHeight,dpr=1,tileSize=32,cameraX=0,cameraY=0;
-let inside=false,wood=0,stone=0,lastTime=0,mouseTarget=null,selectedSlot=0;
-const mode=new URLSearchParams(location.search).get("mode")==="creative"?"creative":"survival";
+let inside=false,wood=0,stone=0,lastTime=0,mouseTarget=null,selectedSlot=0,dialogActive=false;
+let dialogIndex=0,inventoryPlan=0,homeStage=0;
 const keys={};
-const player={x:HOME.x,y:HOME.y-7,facing:"down"};
-const resources=[];
-const planPieces=[];
-let inventoryPlan=0,buildStage=0,dialogIndex=0,dialogActive=false;
+const mode=new URLSearchParams(location.search).get("mode")==="creative"?"creative":"survival";
+const player={x:HOME.x,y:HOME.y-6,facing:"down"};
+const resources=[],planPieces=[],ruins=[],caves=[];
+const discovered=new Set();
 
 const survivalDialogue=[
-  ["ТЫ","Я очнулся среди обломков. Кажется, самолёт задел горный склон, а буря унесла меня далеко от места крушения."],
-  ["ТЫ","Рядом лежит карта долины. На ней отмечены десять частей старого чертежа. Кто-то спрятал их по всему лесу."],
-  ["ТЫ","Мне нужен инструмент и материалы. Буду осторожно добывать дерево и камень ударами, а не с одного касания."],
-  ["ТЫ","Сначала соберу все десять частей плана. Потом разберусь, что нужно для дома и как построить его по этапам."],
-  ["ЗАДАНИЕ","Открой журнал. Найди 10 частей чертежа и собирай материалы инструментом: подойди к ресурсу и нажимай пробел."]
+["ТЫ","Я очнулся на берегу. Самолёт задел горный склон, и шторм унёс меня на этот остров."],
+["ТЫ","На обломке чемодана я нашёл старую карту. На ней отмечены десять частей плана дома."],
+["ТЫ","Внутри острова есть лес, горы и пещеры. В руинах могут быть инструменты и материалы."],
+["ТЫ","Дерево и камень не получить одним касанием. Нужен инструмент — подойду и буду бить, пока ресурс не сломается."],
+["ЗАДАНИЕ","Открой журнал. Найди десять частей плана, исследуй пещеры и восстанови руины. Потом начни строить собственный дом."]
 ];
 
 function resize(){
-  dpr=Math.min(devicePixelRatio||1,2);
-  screenW=innerWidth;screenH=innerHeight;
-  canvas.width=Math.floor(screenW*dpr);canvas.height=Math.floor(screenH*dpr);
-  canvas.style.width=screenW+"px";canvas.style.height=screenH+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  tileSize=Math.max(22,Math.min(42,screenH/18));
+ dpr=Math.min(devicePixelRatio||1,2);screenW=innerWidth;screenH=innerHeight;
+ canvas.width=Math.floor(screenW*dpr);canvas.height=Math.floor(screenH*dpr);
+ canvas.style.width=screenW+"px";canvas.style.height=screenH+"px";
+ ctx.setTransform(dpr,0,0,dpr,0,0);tileSize=Math.max(22,Math.min(42,screenH/18));
 }
 addEventListener("resize",resize);resize();
 
@@ -93,404 +91,329 @@ function say(t){document.getElementById("message").textContent=t}
 function distance(x1,y1,x2,y2){return Math.hypot(x1-x2,y1-y2)}
 function worldToScreen(x,y){return{x:(x-cameraX)*tileSize,y:(y-cameraY)*tileSize}}
 function screenToWorld(x,y){return{x:x/tileSize+cameraX,y:y/tileSize+cameraY}}
-function inBounds(x,y){return x>=0&&y>=0&&x<MAP_W&&y<MAP_H}
+function seed(x,y,n=0){let v=(x*374761393+y*668265263+n*1442695041)>>>0;v=(v^(v>>13))*1274125047>>>0;return(v^(v>>16))>>>0}
 
-function seeded(x,y,n=0){
-  let v=(x*374761393+y*668265263+n*1442695041)>>>0;
-  v=(v^(v>>13))*1274126177>>>0;
-  return (v^(v>>16))>>>0;
+// Остров имеет неправильные берега, центральный горный хребет и лесные зоны.
+function islandDistance(x,y){
+ const nx=(x-MAP_W/2)/(MAP_W*.49),ny=(y-MAP_H/2)/(MAP_H*.49);
+ const wobble=Math.sin(x*.17)*.035+Math.cos(y*.14)*.035+Math.sin((x+y)*.08)*.025;
+ return nx*nx+ny*ny+wobble;
 }
-
 function terrain(x,y){
-  const n=seeded(Math.floor(x/11),Math.floor(y/11))%100;
-  if((x>8&&x<18&&y>10&&y<22)||(x>123&&x<139&&y>83&&y<101))return "water";
-  if(n<15)return "clearing";
-  return "forest";
+ if(x<0||y<0||x>=MAP_W||y>=MAP_H)return "sea";
+ const edge=islandDistance(x,y);
+ if(edge>1.02)return "sea";
+ if(edge>.88)return "beach";
+ const ridge=Math.abs(x-(MAP_W*.52+Math.sin(y*.12)*7));
+ if(ridge<5&&y>9&&y<MAP_H-10)return "mountain";
+ if((x>12&&x<26&&y>14&&y<29)||(x>85&&x<101&&y>56&&y<73))return "marsh";
+ if(seed(Math.floor(x/9),Math.floor(y/9),4)%100<20)return "clearing";
+ return "grass";
 }
+function isWalkable(x,y){const t=terrain(Math.floor(x),Math.floor(y));return t!=="sea"&&t!=="mountain"&&t!=="marsh";}
 
 function makeWorld(){
-  // большая карта с редкими ресурсами
-  for(let y=5;y<MAP_H-5;y+=5){
-    for(let x=5;x<MAP_W-5;x+=5){
-      const r=seeded(x,y,3)%100;
-      if(distance(x,y,HOME.x,HOME.y)<9)continue;
-      if(r<42){
-        resources.push({type:"tree",x:x+(seeded(x,y)%3),y:y+(seeded(y,x)%3),hp:3,maxHp:3});
-      }else if(r<55){
-        resources.push({type:"rock",x:x+(seeded(x,y,5)%3),y:y+(seeded(y,x,6)%3),hp:4,maxHp:4});
-      }
-    }
+ // Лесные ресурсы расставлены группами, с полянами между ними.
+ for(let y=5;y<MAP_H-5;y+=3){
+  for(let x=5;x<MAP_W-5;x+=3){
+   if(terrain(x,y)!=="grass"||distance(x,y,HOME.x,HOME.y)<9)continue;
+   const r=seed(x,y,7)%100;
+   if(r<27)resources.push({type:"tree",x,y,hp:3,maxHp:3});
+   else if(r<34)resources.push({type:"rock",x,y,hp:4,maxHp:4});
   }
-  // Десять частей плана в разных концах карты
-  const spots=[[22,18],[49,12],[91,17],[128,29],[25,51],[55,73],[102,54],[132,91],[70,105],[16,97]];
-  for(let i=0;i<10;i++)planPieces.push({x:spots[i][0],y:spots[i][1],found:false,id:i+1});
+ }
+ const planSpots=[[13,12],[37,10],[79,12],[98,34],[18,39],[39,67],[73,58],[101,72],[56,79],[10,67]];
+ planSpots.forEach((p,i)=>planPieces.push({x:p[0],y:p[1],found:false,id:i+1}));
+ ruins.push({name:"Сторожевой дом",x:31,y:23,stage:0,type:"hut"});
+ ruins.push({name:"Старая пристань",x:87,y:45,stage:0,type:"dock"});
+ ruins.push({name:"Лесная башня",x:77,y:20,stage:0,type:"tower"});
+ caves.push({name:"Пещера у северного хребта",x:59,y:16,open:false});
+ caves.push({name:"Старая шахта",x:72,y:63,open:false});
 }
 makeWorld();
 
-function updateHud(){
-  document.getElementById("inventory").textContent=
-    mode==="creative"?"Креатив · материалы без ограничений":"Дерево: "+wood+" · Камень: "+stone+" · План: "+inventoryPlan+"/10";
-  document.getElementById("modeButton").textContent=mode==="creative"?"Креатив":"Выживание";
-  document.getElementById("controls").textContent=mode==="survival"
-    ?"WASD/стрелки — ходить · пробел — удар · 1 — план · E — дом"
-    :"WASD/стрелки — ходить · клик — идти · E — дом";
-  document.getElementById("inventoryPanel").innerHTML=
-    "<strong>Инвентарь</strong><br>Дерево: "+wood+"<br>Камень: "+stone+
-    "<br>Части плана: "+inventoryPlan+"/10<br>Слот 1: "+(selectedSlot===1?"План дома":"пусто");
-  updateQuest();
-}
 function updateQuest(){
-  const q=document.getElementById("questText");
-  if(mode==="creative"){
-    q.innerHTML="<p>Креативный режим: исследуй карту и строй свободно.</p>";
-  }else if(inventoryPlan<10){
-    q.innerHTML="<p>Главная цель: найти фрагменты плана — "+inventoryPlan+"/10.</p><p>Добыча: выбери инструмент цифрой 2 или 3, подойди к ресурсу и нажимай пробел несколько раз.</p>";
-  }else if(buildStage<10){
-    q.innerHTML="<p>План собран. Построй дом по этапам — "+buildStage+"/10.</p><p>Открой «Строить» у стройплощадки.</p>";
-  }else{
-    q.innerHTML="<p>Дом построен. Теперь долина может стать твоим домом.</p>";
-  }
+ const el=document.getElementById("questText");
+ if(mode==="creative"){el.innerHTML="<p>Креатив: исследуй остров и строй без ограничений.</p>";return;}
+ let text="<p>Части плана: "+inventoryPlan+"/10.</p>";
+ if(inventoryPlan<10)text+="<p>Ищи отмеченные обрывки на полянах, у берега и рядом с руинами.</p>";
+ else if(homeStage<10)text+="<p>План собран. Этапы дома: "+homeStage+"/10.</p>";
+ else text+="<p>Дом построен. Исследуй и восстанавливай остров.</p>";
+ text+="<p>Руины восстановлены: "+ruins.filter(r=>r.stage>=5).length+"/"+ruins.length+". Пещеры найдены: "+caves.filter(c=>c.open).length+"/"+caves.length+".</p>";
+ el.innerHTML=text;
 }
-function say(t){document.getElementById("message").textContent=t}
-
-function startDialogue(){
-  dialogIndex=0;dialogActive=true;
-  document.getElementById("dialogShade").style.display="flex";
-  showDialogueLine();
-}
-function showDialogueLine(){
-  const line=survivalDialogue[dialogIndex];
-  document.getElementById("speaker").textContent=line[0];
-  document.getElementById("dialogText").textContent=line[1];
-}
-function nextDialogue(){
-  dialogIndex++;
-  if(dialogIndex>=survivalDialogue.length){
-    dialogActive=false;
-    document.getElementById("dialogShade").style.display="none";
-    say("Журнал обновлён: найди десять частей чертежа. Нажми 1, чтобы выбрать слот плана.");
-    document.getElementById("questPanel").style.display="block";
-    return;
-  }
-  showDialogueLine();
-}
-document.getElementById("dialogNext").onclick=nextDialogue;
-
-function drawGround(){
-  const sx=Math.floor(cameraX)-1,sy=Math.floor(cameraY)-1;
-  const cols=Math.ceil(screenW/tileSize)+3,rows=Math.ceil(screenH/tileSize)+3;
-  for(let y=sy;y<sy+rows;y++)for(let x=sx;x<sx+cols;x++){
-    const p=worldToScreen(x,y),t=terrain(x,y);
-    ctx.fillStyle=t==="water"?"#315a70":t==="clearing"?"#4b714b":"#416b48";
-    ctx.fillRect(p.x,p.y,tileSize+1,tileSize+1);
-    const seed=seeded(x,y);
-    for(let i=0;i<3;i++){
-      const ox=(seed+i*11)%(tileSize-5),oy=(seed*(i+3)+i*7)%(tileSize-5);
-      ctx.fillStyle=t==="water"?(i?"#3b6b7c":"#477989"):i===0?"#66864f":"#52794a";
-      ctx.fillRect(p.x+ox,p.y+oy,2,2);
-    }
-    // песчаная тропа извивается к лагерю
-    const pathX=HOME.x+Math.sin(y*.055)*8;
-    if(Math.abs(x-pathX)<1.25){
-      ctx.fillStyle="#8b7552";ctx.fillRect(p.x,p.y,tileSize+1,tileSize+1);
-    }
-  }
-  // Поляна вокруг дома
-  const cp=worldToScreen(HOME.x-8,HOME.y-7);
-  ctx.fillStyle="#4a7148";
-  ctx.fillRect(cp.x,cp.y,16*tileSize,14*tileSize);
-}
-
-function drawTree(tx,ty,hp){
-  const p=worldToScreen(tx+.5,ty+.5),s=tileSize/32;
-  ctx.fillStyle="#49372a";ctx.fillRect(p.x-5*s,p.y+2*s,10*s,18*s);
-  ctx.fillStyle="#1f4435";ctx.fillRect(p.x-14*s,p.y-12*s,28*s,23*s);
-  ctx.fillStyle="#2c5a40";ctx.fillRect(p.x-10*s,p.y-18*s,20*s,12*s);
-  ctx.fillStyle="#63804b";ctx.fillRect(p.x-6*s,p.y-14*s,4*s,4*s);
-  if(mode==="survival"&&hp<3){ctx.strokeStyle="#d6b98c";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-5*s,p.y-2*s);ctx.lineTo(p.x+4*s,p.y+7*s);ctx.stroke();}
-}
-function drawRock(tx,ty,hp,maxHp){
-  const p=worldToScreen(tx+.5,ty+.5),s=tileSize/32;
-  ctx.fillStyle="#737a77";ctx.fillRect(p.x-10*s,p.y-6*s,20*s,14*s);
-  ctx.fillStyle="#a0a49a";ctx.fillRect(p.x-6*s,p.y-6*s,8*s,4*s);
-  if(mode==="survival"&&hp<maxHp){ctx.strokeStyle="#3b4140";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-3*s,p.y-2*s);ctx.lineTo(p.x+3*s,p.y+4*s);ctx.stroke();}
-}
-
-function drawHouse(){
-  if(mode==="survival"&&buildStage<10)return;
-  const p=worldToScreen(HOME.x,HOME.y),s=tileSize/32,x=p.x,y=p.y;
-  ctx.fillStyle="rgba(18,25,20,.4)";ctx.fillRect(x-70*s,y+38*s,140*s,12*s);
-  ctx.fillStyle="#777b75";ctx.fillRect(x-58*s,y-10*s,116*s,52*s);
-  for(let row=0;row<5;row++)for(let col=0;col<7;col++){
-    const bx=x+(-54+col*15+(row%2)*4)*s,by=y+(-7+row*9)*s;
-    ctx.fillStyle=(row+col)%3===0?"#a5a096":"#85877e";
-    ctx.fillRect(bx,by,11*s,5*s);ctx.fillStyle="#535958";ctx.fillRect(bx,by+5*s,11*s,2*s);
-  }
-  ctx.fillStyle="#392820";ctx.beginPath();ctx.moveTo(x-72*s,y-7*s);ctx.lineTo(x,y-72*s);ctx.lineTo(x+72*s,y-7*s);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#9c5d40";ctx.beginPath();ctx.moveTo(x-64*s,y-10*s);ctx.lineTo(x,y-65*s);ctx.lineTo(x+64*s,y-10*s);ctx.closePath();ctx.fill();
-  for(let row=0;row<7;row++){const yy=y-(14+row*7)*s,half=(55-row*7)*s;ctx.strokeStyle=row%2?"#c18459":"#744732";ctx.lineWidth=2*s;ctx.beginPath();ctx.moveTo(x-half,yy);ctx.lineTo(x+half,yy);ctx.stroke();}
-  ctx.strokeStyle="#422d24";ctx.lineWidth=6*s;ctx.beginPath();ctx.moveTo(x,y-70*s);ctx.lineTo(x,y-8*s);ctx.stroke();
-  ctx.fillStyle="#525a5c";ctx.fillRect(x+31*s,y-61*s,15*s,32*s);ctx.fillStyle="#343d3f";ctx.fillRect(x+28*s,y-65*s,21*s,6*s);
-  for(const wx of[-38,38]){ctx.fillStyle="#392c25";ctx.fillRect(x+(wx-11)*s,y+6*s,22*s,21*s);ctx.fillStyle="#e7b961";ctx.fillRect(x+(wx-7)*s,y+10*s,14*s,13*s);}
-  ctx.fillStyle="#382820";ctx.fillRect(x-13*s,y+8*s,26*s,34*s);ctx.fillStyle="#a54438";ctx.fillRect(x-9*s,y+11*s,18*s,31*s);
-}
-function drawPlayer(){
-  const p=inside?{x:player.x,y:player.y}:worldToScreen(player.x,player.y),s=inside?1:tileSize/32;
-  ctx.fillStyle="#222a2b";ctx.fillRect(p.x-7*s,p.y+2*s,14*s,12*s);
-  ctx.fillStyle="#d5b98c";ctx.fillRect(p.x-6*s,p.y-10*s,12*s,12*s);
-  ctx.fillStyle="#39484a";ctx.fillRect(p.x-7*s,p.y-13*s,14*s,5*s);
-}
-
-function drawWorldObjects(){
-  for(const r of resources){
-    const distTo=distance(player.x,player.y,r.x+.5,r.y+.5);
-    if(r.type==="tree")drawTree(r.x,r.y,r.hp);
-    else drawRock(r.x,r.y,r.hp,r.maxHp);
-    if(mode==="survival"&&distTo<2.1){
-      const p=worldToScreen(r.x+.5,r.y+.5);
-      ctx.fillStyle="#f1e7d2";ctx.font="12px system-ui";ctx.textAlign="center";
-      ctx.fillText((r.type==="tree"?"Дерево":"Камень")+" · пробел",p.x,p.y-24);
-    }
-  }
-  for(const piece of planPieces){
-    if(piece.found)continue;
-    const p=worldToScreen(piece.x+.5,piece.y+.5);
-    ctx.fillStyle="#3b3024";ctx.fillRect(p.x-7,p.y-8,14,16);
-    ctx.fillStyle="#e1cf9d";ctx.fillRect(p.x-5,p.y-6,10,12);
-    ctx.fillStyle="#907d57";ctx.fillRect(p.x-3,p.y-3,6,1);ctx.fillRect(p.x-3,p.y,5,1);
-    if(distance(player.x,player.y,piece.x+.5,piece.y+.5)<2){
-      ctx.fillStyle="#fff1d2";ctx.font="12px system-ui";ctx.textAlign="center";
-      ctx.fillText("Часть плана · E",p.x,p.y-18);
-    }
-  }
-}
-
-function drawInside(){
-  ctx.fillStyle="#44372d";ctx.fillRect(0,0,screenW,screenH);
-  const m=Math.min(36,screenW*.04);ctx.fillStyle="#80664a";ctx.fillRect(m,m,screenW-2*m,screenH-2*m);
-  ctx.strokeStyle="#a4875f";ctx.lineWidth=3;
-  for(let y=m+42;y<screenH-m;y+=42){ctx.beginPath();ctx.moveTo(m,y);ctx.lineTo(screenW-m,y);ctx.stroke();}
-  ctx.fillStyle="#4b3327";ctx.fillRect(screenW/2-70,screenH*.38,140,18);
-  ctx.fillRect(screenW/2-60,screenH*.38+18,12,42);ctx.fillRect(screenW/2+48,screenH*.38+18,12,42);
-  ctx.fillStyle="#30251f";ctx.fillRect(screenW/2-32,screenH-105,64,78);
-  ctx.fillStyle="#a54438";ctx.fillRect(screenW/2-25,screenH-98,50,71);
-  ctx.fillStyle="#eee8d8";ctx.font="16px system-ui";ctx.textAlign="center";ctx.fillText("Нажми E у двери, чтобы выйти",screenW/2,screenH-18);
-  ctx.textAlign="left";drawPlayer();
-}
-
-function draw(){
-  if(inside){drawInside();return;}
-  cameraX=player.x-screenW/(2*tileSize);cameraY=player.y-screenH/(2*tileSize);
-  drawGround();drawWorldObjects();drawHouse();drawPlayer();
-  if(mode==="survival"&&inventoryPlan===10&&buildStage<10&&distance(player.x,player.y,HOME.x,HOME.y)<5){
-    ctx.fillStyle="rgba(20,26,23,.9)";ctx.fillRect(screenW/2-150,screenH-85,300,42);
-    ctx.fillStyle="#fff";ctx.font="14px system-ui";ctx.textAlign="center";ctx.fillText("План собран · нажми «Строить»",screenW/2,screenH-60);ctx.textAlign="left";
-  }
-}
-
 function updateInventory(){
-  document.getElementById("inventory").textContent=mode==="creative"
-    ?"Креатив · строй свободно"
-    :"Дерево: "+wood+" · Камень: "+stone+" · План: "+inventoryPlan+"/10";
-  updateQuest();
-}
-function updateQuest(){
-  const q=document.getElementById("questText");
-  if(mode==="creative")q.innerHTML="<p>Свободное строительство.</p>";
-  else if(inventoryPlan<10)q.innerHTML="<p>Найди части плана: "+inventoryPlan+"/10.</p><p>Дерево и камень добывай ударами выбранного инструмента: пробел.</p>";
-  else if(buildStage<10)q.innerHTML="<p>Чертёж собран. Этап строительства: "+buildStage+"/10.</p>";
-  else q.innerHTML="<p>Первый дом готов.</p>";
+ document.getElementById("inventory").textContent=mode==="creative"?"Креатив · строй свободно":
+ "Дерево: "+wood+" · Камень: "+stone+" · План: "+inventoryPlan+"/10";
+ document.getElementById("controls").textContent=mode==="survival"?
+ "WASD/стрелки — ходить · пробел — удар · 1 план · 2 топор · 3 кирка · E — действие":
+ "WASD/стрелки — ходить · клик — идти · E — действие";
+ document.getElementById("modeButton").textContent=mode==="creative"?"Креатив":"Выживание";
+ updateQuest();updateInventoryPanel();
 }
 function updateInventoryPanel(){
-  document.getElementById("inventoryPanel").innerHTML="<strong>Слоты</strong><br>1 — "+(inventoryPlan?"План дома ("+inventoryPlan+"/10)":"пусто")+
-    "<br>2 — Топор<br>3 — Кирка<br>Выбран слот: "+selectedSlot;
+ document.getElementById("inventoryPanel").innerHTML="<strong>Слоты</strong><br>1 — "+(inventoryPlan?"План дома "+inventoryPlan+"/10":"план (пусто)")+
+ "<br>2 — Топор<br>3 — Кирка<br>Выбрано: "+(selectedSlot===1?"План":selectedSlot===2?"Топор":selectedSlot===3?"Кирка":"ничего");
 }
-function say(text){document.getElementById("message").textContent=text;}
-
-function draw(){
-  if(inside){drawInside();return;}
-  cameraX=player.x-screenW/(2*tileSize);cameraY=player.y-screenH/(2*tileSize);
-  drawGround();drawWorldObjects();drawHouse();drawPlayer();
-  if(!dialogActive && !inside && distance(player.x,player.y,HOME.x,HOME.y)<3.4){
-    ctx.fillStyle="rgba(20,26,23,.94)";ctx.fillRect(screenW/2-145,screenH-82,290,40);
-    ctx.fillStyle="#f0eadc";ctx.font="16px system-ui";ctx.textAlign="center";
-    ctx.fillText("Нажми E, чтобы войти в дом",screenW/2,screenH-57);ctx.textAlign="left";
+function drawGrass(){
+ const sx=Math.floor(cameraX)-1,sy=Math.floor(cameraY)-1,cols=Math.ceil(screenW/tileSize)+3,rows=Math.ceil(screenH/tileSize)+3;
+ for(let y=sy;y<sy+rows;y++)for(let x=sx;x<sx+cols;x++){
+  const p=worldToScreen(x,y),t=terrain(x,y);
+  const colors={sea:"#28576d",beach:"#a48a61",grass:"#416b48",clearing:"#52754a",mountain:"#606766",marsh:"#3b5f55"};
+  ctx.fillStyle=colors[t];ctx.fillRect(p.x,p.y,tileSize+1,tileSize+1);
+  const v=seed(x,y,2);
+  if(t==="sea"){
+   ctx.fillStyle="#397087";ctx.fillRect(p.x+(v%(tileSize-4)),p.y+((v>>4)%(tileSize-4)),4,2);
+  }else if(t==="mountain"){
+   ctx.fillStyle="#888d87";ctx.fillRect(p.x+5,p.y+5,5,3);ctx.fillStyle="#444c4c";ctx.fillRect(p.x+18,p.y+18,7,5);
+  }else if(t==="grass"||t==="clearing"){
+   for(let i=0;i<3;i++){ctx.fillStyle=i?"#52794a":"#66864f";ctx.fillRect(p.x+(v+i*11)%(tileSize-4),p.y+((v*(i+3))%(tileSize-4)),2,2);}
   }
+ }
+ // Извилистая грунтовая тропа от места крушения к центру острова
+ ctx.fillStyle="#887252";
+ for(let y=0;y<MAP_H;y+=.5){
+  const pxw=HOME.x+Math.sin(y*.075)*10+(y<35?8:0);
+  const p=worldToScreen(pxw,y);
+  ctx.fillRect(p.x-tileSize*.52,p.y,tileSize*1.05,tileSize*.55);
+ }
+ // пляжная кромка
+}
+function drawTree(tx,ty,hp){
+ const p=worldToScreen(tx+.5,ty+.5),s=tileSize/32;
+ ctx.fillStyle="#49372a";ctx.fillRect(p.x-5*s,p.y+2*s,10*s,18*s);
+ ctx.fillStyle="#1f4435";ctx.fillRect(p.x-14*s,p.y-12*s,28*s,23*s);
+ ctx.fillStyle="#2c5a40";ctx.fillRect(p.x-10*s,p.y-18*s,20*s,12*s);
+ ctx.fillStyle="#63804b";ctx.fillRect(p.x-6*s,p.y-14*s,4*s,4*s);
+ if(hp<3){ctx.strokeStyle="#dcc89d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-5*s,p.y);ctx.lineTo(p.x+4*s,p.y+8*s);ctx.stroke();}
+}
+function drawRock(tx,ty,hp,maxHp){
+ const p=worldToScreen(tx+.5,ty+.5),s=tileSize/32;
+ ctx.fillStyle="#737a77";ctx.fillRect(p.x-10*s,p.y-6*s,20*s,14*s);
+ ctx.fillStyle="#a0a49a";ctx.fillRect(p.x-6*s,p.y-6*s,8*s,4*s);
+ if(hp<maxHp){ctx.strokeStyle="#343a39";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-3*s,p.y-2*s);ctx.lineTo(p.x+3*s,p.y+4*s);ctx.stroke();}
+}
+function drawRuins(){
+ for(const r of ruins){
+  const p=worldToScreen(r.x,r.y),s=tileSize/32;
+  ctx.fillStyle="#555b58";ctx.fillRect(p.x-24*s,p.y-14*s,48*s,28*s);
+  ctx.fillStyle="#737873";ctx.fillRect(p.x-27*s,p.y-18*s,17*s,6*s);
+  ctx.fillRect(p.x+8*s,p.y-21*s,18*s,6*s);
+  ctx.fillStyle="#30302b";ctx.fillRect(p.x-7*s,p.y+1*s,14*s,13*s);
+  if(r.stage>0){ctx.fillStyle="#a58d63";ctx.fillRect(p.x-20*s,p.y-10*s,r.stage*4*s,4*s);}
+  if(distance(player.x,player.y,r.x,r.y)<3){
+   ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.textAlign="center";
+   ctx.fillText(r.name+" · E",p.x,p.y-30*s);ctx.textAlign="left";
+  }
+ }
+}
+function drawCaves(){
+ for(const c of caves){
+  const p=worldToScreen(c.x,c.y),s=tileSize/32;
+  ctx.fillStyle="#424644";ctx.beginPath();ctx.moveTo(p.x-18*s,p.y+12*s);ctx.lineTo(p.x-16*s,p.y-7*s);ctx.lineTo(p.x-8*s,p.y-17*s);ctx.lineTo(p.x+8*s,p.y-17*s);ctx.lineTo(p.x+18*s,p.y+12*s);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#111716";ctx.beginPath();ctx.ellipse(p.x,p.y+5*s,11*s,14*s,0,Math.PI,0);ctx.fill();
+  if(distance(player.x,player.y,c.x,c.y)<3){ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText(c.open?"Пещера · E":"Вход в пещеру · E",p.x,p.y-26*s);ctx.textAlign="left";}
+ }
+}
+function drawPlanPieces(){
+ for(const p of planPieces){
+  if(p.found)continue;
+  const pos=worldToScreen(p.x+.5,p.y+.5);
+  ctx.fillStyle="#4a3928";ctx.fillRect(pos.x-7,pos.y-8,14,16);
+  ctx.fillStyle="#e1cf9d";ctx.fillRect(pos.x-5,pos.y-6,10,12);
+  ctx.fillStyle="#927d57";ctx.fillRect(pos.x-3,pos.y-3,6,1);ctx.fillRect(pos.x-3,pos.y,5,1);
+  if(distance(player.x,player.y,p.x+.5,p.y+.5)<2){ctx.fillStyle="#fff";ctx.font="12px system-ui";ctx.textAlign="center";ctx.fillText("Часть плана · E",pos.x,pos.y-17);ctx.textAlign="left";}
+ }
+}
+function drawHouse(){
+ if(mode==="survival"&&homeStage<10){
+  const p=worldToScreen(HOME.x,HOME.y);
+  ctx.fillStyle="#725f44";ctx.fillRect(p.x-55,p.y-4,110,8);
+  ctx.fillStyle="#d8c28c";ctx.font="12px system-ui";ctx.textAlign="center";
+  ctx.fillText(homeStage===0?"Место для будущего дома":("Стройка "+homeStage+"/10"),p.x,p.y-16);ctx.textAlign="left";
+  return;
+ }
+ const p=worldToScreen(HOME.x,HOME.y),s=tileSize/32,x=p.x,y=p.y;
+ ctx.fillStyle="#777b75";ctx.fillRect(x-58*s,y-10*s,116*s,52*s);
+ for(let row=0;row<5;row++)for(let col=0;col<7;col++){const bx=x+(-54+col*15+(row%2)*4)*s,by=y+(-7+row*9)*s;ctx.fillStyle=(row+col)%3?"#85877e":"#a5a096";ctx.fillRect(bx,by,11*s,5*s);}
+ ctx.fillStyle="#392820";ctx.beginPath();ctx.moveTo(x-72*s,y-7*s);ctx.lineTo(x,y-72*s);ctx.lineTo(x+72*s,y-7*s);ctx.closePath();ctx.fill();
+ ctx.fillStyle="#9c5d40";ctx.beginPath();ctx.moveTo(x-64*s,y-10*s);ctx.lineTo(x,y-65*s);ctx.lineTo(x+64*s,y-10*s);ctx.closePath();ctx.fill();
+ for(let row=0;row<7;row++){const yy=y-(14+row*7)*s,half=(55-row*7)*s;ctx.strokeStyle=row%2?"#c18459":"#744732";ctx.beginPath();ctx.moveTo(x-half,yy);ctx.lineTo(x+half,yy);ctx.stroke();}
+ ctx.fillStyle="#525a5c";ctx.fillRect(x+31*s,y-61*s,15*s,32*s);ctx.fillStyle="#e7b961";ctx.fillRect(x-45*s,y+6*s,18*s,18*s);ctx.fillRect(x+27*s,y+6*s,18*s,18*s);
+ ctx.fillStyle="#a54438";ctx.fillRect(x-9*s,y+11*s,18*s,31*s);
+}
+function drawPlayer(){
+ const p=inside?{x:player.x,y:player.y}:worldToScreen(player.x,player.y),s=inside?1:tileSize/32;
+ ctx.fillStyle="#222a2b";ctx.fillRect(p.x-7*s,p.y+2*s,14*s,12*s);
+ ctx.fillStyle="#d5b98c";ctx.fillRect(p.x-6*s,p.y-10*s,12*s,12*s);
+ ctx.fillStyle="#39484a";ctx.fillRect(p.x-7*s,p.y-13*s,14*s,5*s);
 }
 function drawInside(){
-  ctx.fillStyle="#44372d";ctx.fillRect(0,0,screenW,screenH);
-  const m=Math.min(36,screenW*.04);ctx.fillStyle="#80664a";ctx.fillRect(m,m,screenW-2*m,screenH-2*m);
-  ctx.strokeStyle="#a4875f";ctx.lineWidth=3;
-  for(let y=m+42;y<screenH-m;y+=42){ctx.beginPath();ctx.moveTo(m,y);ctx.lineTo(screenW-m,y);ctx.stroke();}
-  ctx.fillStyle="#31312c";ctx.fillRect(m+24,m+54,62,75);ctx.fillRect(screenW-m-86,m+54,62,75);
-  ctx.fillStyle="#e2b665";ctx.fillRect(m+31,m+61,48,61);ctx.fillRect(screenW-m-79,m+61,48,61);
-  ctx.fillStyle="#4b3327";ctx.fillRect(screenW/2-70,screenH*.38,140,18);
-  ctx.fillRect(screenW/2-60,screenH*.38+18,12,42);ctx.fillRect(screenW/2+48,screenH*.38+18,12,42);
-  ctx.fillStyle="#30251f";ctx.fillRect(screenW/2-32,screenH-105,64,78);
-  ctx.fillStyle="#a54438";ctx.fillRect(screenW/2-25,screenH-98,50,71);
-  ctx.fillStyle="#eee8d8";ctx.font="16px system-ui";ctx.textAlign="center";
-  ctx.fillText("Внутри старого дома",screenW/2,50);ctx.fillText("Нажми E у двери, чтобы выйти",screenW/2,screenH-18);
-  ctx.textAlign="left";drawPlayer();
+ ctx.fillStyle="#44372d";ctx.fillRect(0,0,screenW,screenH);const m=Math.min(36,screenW*.04);
+ ctx.fillStyle="#80664a";ctx.fillRect(m,m,screenW-2*m,screenH-2*m);
+ ctx.strokeStyle="#a4875f";ctx.lineWidth=3;for(let y=m+42;y<screenH-m;y+=42){ctx.beginPath();ctx.moveTo(m,y);ctx.lineTo(screenW-m,y);ctx.stroke();}
+ ctx.fillStyle="#31312c";ctx.fillRect(m+24,m+54,62,75);ctx.fillRect(screenW-m-86,m+54,62,75);
+ ctx.fillStyle="#e2b665";ctx.fillRect(m+31,m+61,48,61);ctx.fillRect(screenW-m-79,m+61,48,61);
+ ctx.fillStyle="#4b3327";ctx.fillRect(screenW/2-70,screenH*.38,140,18);
+ ctx.fillRect(screenW/2-60,screenH*.38+18,12,42);ctx.fillRect(screenW/2+48,screenH*.38+18,12,42);
+ ctx.fillStyle="#30251f";ctx.fillRect(screenW/2-32,screenH-105,64,78);ctx.fillStyle="#a54438";ctx.fillRect(screenW/2-25,screenH-98,50,71);
+ ctx.fillStyle="#eee8d8";ctx.font="16px system-ui";ctx.textAlign="center";ctx.fillText("Дом · E у двери — выйти",screenW/2,50);ctx.textAlign="left";drawPlayer();
 }
-function showDialogue(){
-  dialogActive=true;dialogIndex=0;document.getElementById("dialogShade").style.display="flex";renderDialogue();
+function draw(){
+ if(inside){drawInside();return;}
+ cameraX=player.x-screenW/(2*tileSize);cameraY=player.y-screenH/(2*tileSize);
+ drawGrass();drawPlanPieces();drawCaves();drawRuins();
+ for(const r of resources){if(r.type==="tree")drawTree(r.x,r.y,r.hp);else drawRock(r.x,r.y,r.hp,r.maxHp);}
+ drawHouse();drawPlayer();
 }
-function renderDialogue(){
-  document.getElementById("speaker").textContent=survivalDialogue[dialogIndex][0];
-  document.getElementById("dialogText").textContent=survivalDialogue[dialogIndex][1];
+function updateQuest(){
+ const q=document.getElementById("questText");
+ if(mode==="creative"){q.innerHTML="<p>Креатив: исследуй остров, горы и пещеры. Материалы не ограничены.</p>";return;}
+ let t="<p>Фрагменты плана: "+inventoryPlan+"/10.</p>";
+ if(inventoryPlan<10)t+="<p>Исследуй остров: берег, лес, горы, пещеры и руины.</p>";
+ else if(homeStage<10)t+="<p>План собран. Этапы строительства: "+homeStage+"/10.</p>";
+ else t+="<p>Первый дом восстановлен. Исследуй и чини руины.</p>";
+ t+="<p>Руины восстановлены: "+ruins.filter(r=>r.stage>=5).length+"/"+ruins.length+". Пещеры: "+caves.filter(c=>c.open).length+"/"+caves.length+".";
+ q.innerHTML=t;
 }
-function nextDialogue(){
-  dialogIndex++;
-  if(dialogIndex>=survivalDialogue.length){
-    dialogActive=false;document.getElementById("dialogShade").style.display="none";
-    document.getElementById("questPanel").style.display="block";
-    say("Журнал обновлён. Найди десять частей чертежа.");
-  }else renderDialogue();
+function updateInventory(){
+ document.getElementById("inventory").textContent=mode==="creative"?"Креатив · материалы без ограничений":
+ "Дерево: "+wood+" · Камень: "+stone+" · План: "+inventoryPlan+"/10";
+ updateQuest();document.getElementById("inventoryPanel").innerHTML="<strong>Слоты</strong><br>1 — План "+inventoryPlan+"/10<br>2 — Топор<br>3 — Кирка<br>Выбран: "+selectedSlot;
 }
-document.getElementById("dialogNext").onclick=nextDialogue;
-
+function startDialogue(){
+ const lines=[
+ ["ТЫ","Я очнулся на берегу. Самолёт задел горный склон, а буря унесла меня на этот остров."],
+ ["ТЫ","В обломках я нашёл карту: на ней десять отметок. Кажется, это части чертежа дома."],
+ ["ТЫ","На острове есть лес, горные тропы, пещеры и старые постройки. Возможно, их можно восстановить."],
+ ["ЗАДАНИЕ","Найди десять частей плана. Выбери топор клавишей 2 или кирку клавишей 3, подойди к ресурсу и бей пробелом."]
+ ];
+ let i=0;const shade=document.getElementById("dialogShade");shade.style.display="flex";
+ function show(){document.getElementById("speaker").textContent=lines[i][0];document.getElementById("dialogText").textContent=lines[i][1];}
+ function next(){i++;if(i>=lines.length){shade.style.display="none";dialogActive=false;document.getElementById("questPanel").style.display="block";say("Журнал обновлён. Исследуй остров и найди десять частей чертежа.");return;}show();}
+ document.getElementById("dialogNext").onclick=next;show();dialogActive=true;
+}
+function pickPiece(){
+ const p=planPieces.find(v=>!v.found&&distance(player.x,player.y,v.x+.5,v.y+.5)<2);
+ if(!p){say("Рядом нет части карты или плана.");return;}
+ p.found=true;inventoryPlan++;say("Подобран фрагмент карты: "+inventoryPlan+"/10. Он сохранён в слоте 1.");updateInventory();
+}
+function interact(){
+ if(inside){inside=false;player.x=HOME.x;player.y=HOME.y+3;say("Ты вышел наружу.");return;}
+ const piece=planPieces.find(v=>!v.found&&distance(player.x,player.y,v.x+.5,v.y+.5)<2);
+ if(piece){pickPiece();return;}
+ const cave=caves.find(v=>distance(player.x,player.y,v.x,v.y)<3);
+ if(cave){cave.open=true;say("Ты исследовал вход в пещеру. Внутри темно; здесь можно найти камень.");updateQuest();return;}
+ const ruin=ruins.find(v=>distance(player.x,player.y,v.x,v.y)<4);
+ if(ruin){openRestore(ruin);return;}
+ if(distance(player.x,player.y,HOME.x,HOME.y)<4){
+   if(homeStage>=10){inside=true;player.x=screenW/2;player.y=screenH-145;say("Ты вошёл в восстановленный дом.");}
+   else say("Здесь будет твой дом. Нужен полный план и десять этапов строительства.");
+   return;
+ }
+ say("Здесь пока нечего подбирать. Исследуй остров.");
+}
 function hitResource(){
-  if(mode!=="survival"){say("В креативе материалы доступны без добычи.");return;}
-  const tool=selectedSlot;
-  if(tool!==2&&tool!==3){say("Выбери инструмент: 2 — топор, 3 — кирка. План — слот 1.");return;}
-  let target=null,best=2.2;
-  for(const r of resources){
-    if((tool===2&&r.type!=="tree")||(tool===3&&r.type!=="rock"))continue;
-    const d=distance(player.x,player.y,r.x+.5,r.y+.5);
-    if(d<best){best=d;target=r;}
-  }
-  if(!target){say("Подойди ближе к подходящему ресурсу.");return;}
-  target.hp--;
-  say(target.type==="tree"?"Удар топором. Прочность дерева: "+target.hp+"/"+target.maxHp:"Удар киркой. Прочность камня: "+target.hp+"/"+target.maxHp);
-  if(target.hp<=0){
-    resources.splice(resources.indexOf(target),1);
-    if(target.type==="tree")wood+=3;else stone+=2;
-    say(target.type==="tree"?"Дерево добыто: +3.":"Камень добыт: +2.");
-    updateInventory();
-  }
+ if(mode==="creative"){say("В креативе материалы доступны без добычи.");return;}
+ let type=selectedSlot===2?"tree":selectedSlot===3?"rock":null;
+ if(!type){say("Выбери инструмент: 2 — топор, 3 — кирка.");return;}
+ let target=null,best=2.2;
+ for(const r of resources){if(r.type!==type)continue;const d=distance(player.x,player.y,r.x+.5,r.y+.5);if(d<best){best=d;target=r;}}
+ if(!target){say("Подойди ближе к подходящему ресурсу.");return;}
+ target.hp--;say((type==="tree"?"Топор ударил по дереву. Прочность: ":"Кирка ударила по камню. Прочность: ")+target.hp+"/"+target.maxHp);
+ if(target.hp<=0){resources.splice(resources.indexOf(target),1);if(type==="tree")wood+=3;else stone+=2;say(type==="tree"?"Дерево сломано после нескольких ударов: +3.":"Камень расколот после нескольких ударов: +2.");updateInventory();}
 }
-function pickupPlan(){
-  if(mode!=="survival")return;
-  const piece=planPieces.find(p=>!p.found&&distance(player.x,player.y,p.x+.5,p.y+.5)<2);
-  if(!piece){say("Рядом нет фрагмента плана.");return;}
-  piece.found=true;inventoryPlan++;
-  say("Ты нашёл часть чертежа "+inventoryPlan+"/10. Нажми 1, чтобы посмотреть план.");
-  updateInventory();
+function openRestore(ruin){
+ document.getElementById("buildTitle").textContent=ruin.name;
+ document.getElementById("buildInfo").textContent="Восстанови заброшенную постройку по пяти этапам.";
+ document.getElementById("buildProgress").textContent="Прогресс: "+ruin.stage+"/5";
+ document.getElementById("advanceBuild").textContent="Восстановить этап";
+ document.getElementById("buildPanel").dataset.target="ruin:"+ruin.name;
+ document.getElementById("buildPanel").style.display="block";
 }
-function beginBuild(){
-  if(mode==="creative"){buildStage=10;say("В креативе дом построен мгновенно.");return;}
-  if(inventoryPlan<10){say("Сначала собери все десять частей плана.");return;}
-  if(distance(player.x,player.y,HOME.x,HOME.y)>6){say("Подойди к отмеченной стройплощадке у перекрёстка.");return;}
-  document.getElementById("buildPanel").style.display="block";
-  refreshBuildPanel();
+const homeCosts=[[2,0],[3,0],[4,1],[4,2],[5,2],[5,3],[6,3],[6,4],[7,4],[8,5]];
+const homeSteps=["Разметить фундамент","Уложить камни основания","Собрать нижние брёвна","Возвести стены","Укрепить углы","Установить перекрытие","Собрать стропила","Покрыть крышу","Поставить дверь и окна","Завершить крыльцо и обстановку"];
+function startBuild(){
+ if(mode==="survival"&&inventoryPlan<10){say("Чтобы открыть строительство, собери все десять частей плана.");return;}
+ if(mode==="survival"&&distance(player.x,player.y,HOME.x,HOME.y)>6){say("Подойди к отмеченному месту лагеря.");return;}
+ document.getElementById("buildTitle").textContent="Строительство дома";
+ document.getElementById("buildPanel").dataset.target="home";
+ refreshHomeBuild();document.getElementById("buildPanel").style.display="block";
 }
-const stageCosts=[
-  [2,0],[3,0],[4,1],[4,2],[5,2],[5,3],[6,3],[6,4],[7,4],[8,5]
-];
-const stageNames=[
-  "Разметить фундамент","Собрать каменный фундамент","Уложить нижние брёвна","Возвести стены","Укрепить углы",
-  "Установить балки","Собрать крышу","Покрыть крышу черепицей","Поставить дверь и окна","Закончить крыльцо и обстановку"
-];
-function refreshBuildPanel(){
-  const info=document.getElementById("buildInfo"),progress=document.getElementById("buildProgress"),btn=document.getElementById("advanceBuild");
-  if(buildStage>=10){info.textContent="Дом готов.";progress.textContent="10 / 10 этапов";btn.style.display="none";return;}
-  const cost=stageCosts[buildStage];
-  info.textContent="Этап "+(buildStage+1)+": "+stageNames[buildStage];
-  progress.textContent="Прогресс: "+buildStage+"/10 · нужно дерева "+cost[0]+", камня "+cost[1]+" · у тебя "+wood+" дерева и "+stone+" камня";
-  btn.textContent="Выполнить этап";
+function refreshHomeBuild(){
+ const i=homeStage,c=homeCosts[i]||[0,0];
+ document.getElementById("buildInfo").textContent=homeStage>=10?"Дом готов.":"Этап "+(i+1)+": "+homeSteps[i];
+ document.getElementById("buildProgress").textContent=homeStage+"/10 · нужно дерева "+c[0]+", камня "+c[1]+" · у тебя "+wood+" / "+stone;
+ document.getElementById("advanceBuild").textContent=homeStage>=10?"Готово":"Выполнить этап";
 }
 document.getElementById("advanceBuild").onclick=()=>{
-  if(mode==="survival"){
-    const cost=stageCosts[buildStage];
-    if(wood<cost[0]||stone<cost[1]){say("Не хватает материалов для этого этапа.");return;}
-    wood-=cost[0];stone-=cost[1];
-  }
-  buildStage++;refreshBuildPanel();updateInventory();
-  say("Этап строительства завершён: "+buildStage+"/10.");
+ const panel=document.getElementById("buildPanel"),target=panel.dataset.target;
+ if(target&&target.startsWith("ruin:")){
+  const ruin=ruins.find(r=>r.name===target.slice(5));if(!ruin)return;
+  if(mode==="survival"&&(wood<2||stone<1)){say("Для ремонта этапа нужно 2 дерева и 1 камень.");return;}
+  if(mode==="survival"){wood-=2;stone-=1;}
+  ruin.stage=Math.min(5,ruin.stage+1);
+  document.getElementById("buildProgress").textContent="Прогресс: "+ruin.stage+"/5";
+  updateInventory();say("Этап восстановления: "+ruin.stage+"/5.");if(ruin.stage>=5)say(ruin.name+" восстановлен!");
+  return;
+ }
+ if(homeStage>=10){panel.style.display="none";return;}
+ const c=homeCosts[homeStage];
+ if(mode==="survival"&&(wood<c[0]||stone<c[1])){say("Не хватает ресурсов для этого этапа.");return;}
+ if(mode==="survival"){wood-=c[0];stone-=c[1];}
+ homeStage++;refreshHomeBuild();updateInventory();say("Готов этап "+homeStage+"/10: "+(homeSteps[homeStage-1]||"Дом завершён"));
+ if(homeStage>=10)say("Дом построен! Теперь можно войти клавишей E.");
 };
 document.getElementById("closeBuild").onclick=()=>document.getElementById("buildPanel").style.display="none";
 
-function enterOrExit(){
-  if(inside){inside=false;player.x=HOME.x;player.y=HOME.y+3;say("Ты вышел из дома.");return;}
-  if(distance(player.x,player.y,HOME.x,HOME.y)<3.4){inside=true;player.x=screenW/2;player.y=screenH-145;mouseTarget=null;say("В доме тихо. Пахнет деревом и старым камином.");}
-  else say("Подойди к двери, чтобы войти.");
+function draw(){
+ if(inside){drawInside();return;}
+ cameraX=player.x-screenW/(2*tileSize);cameraY=player.y-screenH/(2*tileSize);
+ drawGrass();drawPlanPieces();drawCaves();drawRuins();
+ for(const r of resources){if(r.type==="tree")drawTree(r.x,r.y,r.hp);else drawRock(r.x,r.y,r.hp,r.maxHp);}
+ drawHouse();drawPlayer();
 }
-
 let previousTime=0;
 function gameLoop(time){
-  const delta=previousTime?Math.min((time-previousTime)/1000,.05):0;
-  previousTime=time;
-  let dx=0,dy=0;
-  if(keys.arrowleft||keys.a)dx--;
-  if(keys.arrowright||keys.d)dx++;
-  if(keys.arrowup||keys.w)dy--;
-  if(keys.arrowdown||keys.s)dy++;
-  const moving=dx!==0||dy!==0;
-  if(moving){
-    const len=Math.hypot(dx,dy),speed=inside?150:5.5;
-    player.x+=(dx/len)*speed*delta;player.y+=(dy/len)*speed*delta;mouseTarget=null;
-  }else if(mouseTarget){
-    const ox=mouseTarget.x-player.x,oy=mouseTarget.y-player.y,len=Math.hypot(ox,oy),speed=inside?150:5.5;
-    if(len<.12){player.x=mouseTarget.x;player.y=mouseTarget.y;mouseTarget=null;}
-    else{player.x+=(ox/len)*speed*delta;player.y+=(oy/len)*speed*delta;}
-  }
-  if(inside){
-    player.x=Math.max(50,Math.min(screenW-50,player.x));
-    player.y=Math.max(90,Math.min(screenH-55,player.y));
-  }else{
-    player.x=Math.max(1,Math.min(MAP_W-1,player.x));
-    player.y=Math.max(1,Math.min(MAP_H-1,player.y));
-  }
-  draw();requestAnimationFrame(gameLoop);
+ const dt=previousTime?Math.min((time-previousTime)/1000,.05):0;previousTime=time;
+ let dx=0,dy=0;if(keys.arrowleft||keys.a)dx--;if(keys.arrowright||keys.d)dx++;if(keys.arrowup||keys.w)dy--;if(keys.arrowdown||keys.s)dy++;
+ if(dx||dy){const len=Math.hypot(dx,dy),sp=inside?150:5.5;player.x+=dx/len*sp*dt;player.y+=dy/len*sp*dt;mouseTarget=null;}
+ else if(mouseTarget){const ox=mouseTarget.x-player.x,oy=mouseTarget.y-player.y,len=Math.hypot(ox,oy),sp=inside?150:5.5;if(len<.12){player.x=mouseTarget.x;player.y=mouseTarget.y;mouseTarget=null;}else{player.x+=ox/len*sp*dt;player.y+=oy/len*sp*dt;}}
+ if(inside){player.x=Math.max(45,Math.min(screenW-45,player.x));player.y=Math.max(75,Math.min(screenH-55,player.y));}
+ else{player.x=Math.max(2,Math.min(MAP_W-2,player.x));player.y=Math.max(2,Math.min(MAP_H-2,player.y));if(!isWalkable(player.x,player.y)){player.x-=dx*dt*5;player.y-=dy*dt*5;}}
+ draw();requestAnimationFrame(gameLoop);
 }
-
-addEventListener("keydown",event=>{
-  const key=event.key.toLowerCase();
-  keys[key]=true;
-  if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key))event.preventDefault();
-  if(dialogActive&&key==="enter"){nextDialogue();return;}
-  if(key==="1"){
-    selectedSlot=1;updateInventoryPanel();
-    if(mode==="survival")say("План дома: найдено "+inventoryPlan+"/10 частей.");
-  }
-  if(key==="2"){selectedSlot=2;updateInventoryPanel();say("Выбран топор. Подойди к дереву и нажимай пробел.");}
-  if(key==="3"){selectedSlot=3;updateInventoryPanel();say("Выбрана кирка. Подойди к камню и нажимай пробел.");}
-  if(key===" "&&!dialogActive)hitResource();
-  if(key==="e"&&!dialogActive){
-    if(!inside)pickupPlan();
-    if(inside&&player.y>screenH-190)enterOrExit();
-    else if(!inside&&distance(player.x,player.y,HOME.x,HOME.y)<3.4)enterOrExit();
-  }
+addEventListener("keydown",e=>{
+ const k=e.key.toLowerCase();keys[k]=true;
+ if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
+ if(dialogActive&&k==="enter"){document.getElementById("dialogNext").click();return;}
+ if(k==="1"){selectedSlot=1;updateInventoryPanel();say("План: найдено "+inventoryPlan+"/10 частей.");}
+ if(k==="2"){selectedSlot=2;updateInventoryPanel();say("Выбран топор. Подойди к дереву и нажимай пробел.");}
+ if(k==="3"){selectedSlot=3;updateInventoryPanel();say("Выбрана кирка. Подойди к камню и нажимай пробел.");}
+ if(k===" "&&!dialogActive)hitResource();
+ if(k==="e"&&!dialogActive)interact();
 });
-addEventListener("keyup",event=>{keys[event.key.toLowerCase()]=false;});
-
-canvas.addEventListener("click",event=>{
-  if(dialogActive)return;
-  const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
-  if(inside){
-    if(y>screenH-180&&Math.abs(x-screenW/2)<100)enterOrExit();
-    else mouseTarget={x,y};
-    return;
-  }
-  const wx=x/tileSize+cameraX,wy=y/tileSize+cameraY;
-  const piece=planPieces.find(p=>!p.found&&distance(wx,wy,p.x+.5,p.y+.5)<1.5);
-  if(piece&&distance(player.x,player.y,piece.x+.5,piece.y+.5)<2){pickupPlan();return;}
-  if(distance(wx,wy,HOME.x,HOME.y)<3.2&&distance(player.x,player.y,HOME.x,HOME.y)<3.4){enterOrExit();return;}
-  mouseTarget={x:wx,y:wy};
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+canvas.addEventListener("click",e=>{
+ if(dialogActive)return;
+ const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(inside){if(y>screenH-180&&Math.abs(x-screenW/2)<100)interact();else mouseTarget={x,y};return;}
+ const wx=x/tileSize+cameraX,wy=y/tileSize+cameraY;
+ const plan=planPieces.find(p=>!p.found&&distance(wx,wy,p.x+.5,p.y+.5)<1.5);
+ if(plan&&distance(player.x,player.y,plan.x+.5,plan.y+.5)<2){pickPiece(plan);return;}
+ if(distance(wx,wy,HOME.x,HOME.y)<3&&distance(player.x,player.y,HOME.x,HOME.y)<4){interact();return;}
+ mouseTarget={x:wx,y:wy};
 });
-
-document.getElementById("questButton").onclick=()=>{
-  const p=document.getElementById("questPanel");p.style.display=p.style.display==="block"?"none":"block";
-};
-document.getElementById("inventoryButton").onclick=()=>{
-  const p=document.getElementById("inventoryPanel");p.style.display=p.style.display==="block"?"none":"block";
-};
-document.getElementById("buildButton").onclick=beginBuild;
+function pickPiece(p){p.found=true;inventoryPlan++;say("Фрагмент плана подобран: "+inventoryPlan+"/10. Слот 1 хранит карту.");updateInventory();}
+document.getElementById("questButton").onclick=()=>{const p=document.getElementById("questPanel");p.style.display=p.style.display==="block"?"none":"block";};
+document.getElementById("inventoryButton").onclick=()=>{const p=document.getElementById("inventoryPanel");p.style.display=p.style.display==="block"?"none":"block";};
+document.getElementById("buildButton").onclick=startBuild;
 document.getElementById("backButton").onclick=()=>location.href="./";
+document.getElementById("contextClose").onclick=()=>document.getElementById("contextPanel").style.display="none";
 
-updateInventory();updateInventoryPanel();
-if(mode==="survival")showDialogue();
-else{wood=999;stone=999;inventoryPlan=10;buildStage=0;document.getElementById("questPanel").style.display="block";say("Креатив: строй свободно. Нажми «Строить», чтобы завершить дом.");}
+updateInventory();
+if(mode==="survival"){document.getElementById("questPanel").style.display="block";startDialogue();}
+else{wood=999;stone=999;inventoryPlan=10;homeStage=0;updateInventory();document.getElementById("questPanel").style.display="block";say("Креатив: исследуй остров и восстанавливай постройки свободно.");}
 requestAnimationFrame(gameLoop);
 </script>
 </body>
