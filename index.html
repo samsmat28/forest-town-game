@@ -5,65 +5,391 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Тихая долина</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101a2b;
+      color: #eee8d8;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+.title-screen {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(#1b3153 0%, #68789b 48%, #273d36 49%, #15271f 100%);
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(6,12,19,.74), rgba(6,12,19,.15) 70%),
+              linear-gradient(0deg, rgba(6,12,19,.25), transparent 55%);
+  pointer-events: none;
+}
+
+.title-content, .intro {
+  position: absolute;
+  z-index: 2;
+  top: 17%;
+  left: 8%;
+  max-width: 520px;
+  text-shadow: 0 2px 14px #000b;
+  transition: opacity .45s, transform .45s;
+}
+
+.eyebrow {
+  color: #d7c58e;
+  font: 12px system-ui, sans-serif;
+  letter-spacing: .22em;
+}
+
+h1 {
+  margin: 12px 0;
+  font-size: clamp(44px, 7vw, 82px);
+  font-weight: 500;
+  line-height: 1;
+}
+
+.subtitle, .intro p:not(.eyebrow) {
+  color: #e0dfd5;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+
+button {
+  margin-top: 16px;
+  padding: 13px 28px;
+  border: 1px solid #e0c58a;
+  background: #a77a48;
+  color: #171714;
+  font: 600 16px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+button:hover { background: #c3975c; }
+
+.intro {
+  top: 27%;
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.hidden {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+.intro.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+  </style>
 </head>
 <body>
   <main class="title-screen">
-    <div class="night-scene" aria-hidden="true">
-      <div class="stars"></div>
-      <div class="moon"></div>
-      <div class="distant-trees"></div>
-      <div class="forest"></div>
-      <div class="path"></div>
-      <div class="fireflies"></div>
-  <div class="title-house">
-    <div class="chimney"><i class="smoke smoke-one"></i><i class="smoke smoke-two"></i></div>
-    <div class="roof">
-      <span class="flag flag-left"></span>
-      <span class="flag flag-right"></span>
-    </div>
-    <div class="house-front">
-      <div class="window window-left"></div>
-      <div class="door"></div>
-      <div class="window window-right"></div>
-    </div>
-  </div>
-
-  <div class="vignette"></div>
-</div>
-
+    <canvas id="scene"></canvas>
+    <div class="shade"></div>
 <section class="title-content" id="titleContent">
   <p class="eyebrow">ИСТОРИЯ НАЧИНАЕТСЯ В ЛЕСУ</p>
   <h1>Тихая долина</h1>
   <p class="subtitle">Найди дом. Построй свой мир. Узнай, что скрывает лес.</p>
   <button id="startButton">Начать игру</button>
-  <p class="menu-note">Исследуй в своём темпе</p>
 </section>
 
 <section class="intro" id="intro">
   <p class="eyebrow">ГЛАВА ПЕРВАЯ</p>
   <h2>Дом у старой тропы</h2>
-  <p>Когда ты добрался до долины, в окнах уже горел свет.<br>
-  Но дом, казалось, давно ждал именно тебя.</p>
+  <p>Ты добрался до долины на закате. В окнах старого дома уже горел свет — хотя здесь, казалось, никто не живёт.</p>
   <button id="continueButton">Продолжить</button>
 </section>
 
   </main>
   <script>
-    const startButton = document.getElementById("startButton");
-    const continueButton = document.getElementById("continueButton");
-    const titleContent = document.getElementById("titleContent");
-    const intro = document.getElementById("intro");
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
+    let w, h, dpr, time = 0;
+    const fireflies = Array.from({length: 42}, (_, i) => ({
+      x: (i * 197 + 31) % 1200,
+      y: 120 + (i * 113) % 620,
+      phase: i * 1.7,
+      speed: .4 + (i % 5) * .12
+    }));
 
-    startButton.addEventListener("click", () => {
-      titleContent.classList.add("hidden");
-      intro.classList.add("visible");
+    function resize() {
+      dpr = Math.min(devicePixelRatio || 1, 2);
+      w = innerWidth;
+      h = innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    function rect(x,y,width,height,color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(width), Math.round(height));
+    }
+
+    function drawMountain(x, base, width, height, color, snow) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x, base);
+      ctx.lineTo(x + width*.5, base-height);
+      ctx.lineTo(x + width, base);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = snow;
+      ctx.beginPath();
+      ctx.moveTo(x+width*.5, base-height);
+      ctx.lineTo(x+width*.34, base-height*.67);
+      ctx.lineTo(x+width*.47, base-height*.73);
+      ctx.lineTo(x+width*.56, base-height*.57);
+      ctx.lineTo(x+width*.67, base-height*.7);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function drawTree(x,y,size,color) {
+      rect(x-size*.08,y-size*.02,size*.16,size*.48,"#49372c");
+      for(let i=0;i<3;i++) {
+        const yy=y-size*(.25+i*.23);
+        ctx.fillStyle=color;
+        ctx.beginPath();
+        ctx.moveTo(x,yy-size*.35);
+        ctx.lineTo(x-size*(.34-i*.04),yy+size*.12);
+        ctx.lineTo(x+size*(.34-i*.04),yy+size*.12);
+        ctx.closePath();
+        ctx.fill();
+      }
+      rect(x-size*.08,y-size*.4,size*.07,size*.07,"#70805a");
+    }
+
+    function drawHouse(x,y,s) {
+      // тень и стены
+      rect(x-s*.62,y-s*.08,s*1.24,s*.64,"#342d2a");
+      rect(x-s*.57,y-s*.02,s*1.14,s*.58,"#786e5c");
+
+      // деревянные ряды
+      for(let i=0;i<5;i++) {
+        rect(x-s*.54,y+s*(.05+i*.1),s*1.08,s*.025,"#4e473c");
+      }
+
+      // крыша с пиксельными черепицами
+      ctx.fillStyle="#3c2925";
+      ctx.beginPath();
+      ctx.moveTo(x-s*.72,y);
+      ctx.lineTo(x,y-s*.72);
+      ctx.lineTo(x+s*.72,y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle="#95563d";
+      ctx.beginPath();
+      ctx.moveTo(x-s*.65,y-s*.03);
+      ctx.lineTo(x,y-s*.64);
+      ctx.lineTo(x+s*.65,y-s*.03);
+      ctx.closePath();
+      ctx.fill();
+
+      for(let r=0;r<6;r++) {
+        const yy=y-s*(.11+r*.085);
+        const half=s*(.55-r*.085);
+        ctx.strokeStyle=r%2?"#c17e55":"#704632";
+        ctx.lineWidth=Math.max(2,s*.018);
+        ctx.beginPath();
+        ctx.moveTo(x-half,yy);
+        ctx.lineTo(x+half,yy);
+        ctx.stroke();
+      }
+
+      // конёк и труба
+      rect(x-s*.025,y-s*.68,s*.05,s*.68,"#402b24");
+      rect(x+s*.29,y-s*.61,s*.14,s*.36,"#4b5657");
+      rect(x+s*.27,y-s*.65,s*.18,s*.06,"#303a3b");
+
+      // окна
+      for(const wx of [-.38,.38]) {
+        rect(x+s*(wx-.13),y+s*.17,s*.26,s*.24,"#352b25");
+        rect(x+s*(wx-.095),y+s*.205,s*.19,s*.17,"#eab963");
+        rect(x+s*(wx-.015),y+s*.205,s*.03,s*.17,"#47362a");
+        rect(x+s*(wx-.095),y+s*.275,s*.19,s*.03,"#47362a");
+      }
+
+      // дверь, крыльцо
+      rect(x-s*.12,y+s*.29,s*.24,s*.29,"#402a24");
+      rect(x-s*.09,y+s*.32,s*.18,s*.26,"#a14438");
+      rect(x+s*.045,y+s*.44,s*.025,s*.025,"#e3c47b");
+      rect(x-s*.16,y+s*.58,s*.32,s*.06,"#524c43");
+    }
+
+    function draw() {
+      time += 1;
+      ctx.clearRect(0,0,w,h);
+
+      // небо и звёзды
+      const sky=ctx.createLinearGradient(0,0,0,h);
+      sky.addColorStop(0,"#20385f");
+      sky.addColorStop(.5,"#8190ad");
+      sky.addColorStop(.51,"#314b40");
+      sky.addColorStop(1,"#12231d");
+      ctx.fillStyle=sky;
+      ctx.fillRect(0,0,w,h);
+
+      for(let i=0;i<95;i++) {
+        const x=(i*173+43)%w;
+        const y=(i*97+21)%(h*.42);
+        rect(x,y,2,2,i%3===0?"#f1deb0":"#b9c9d4");
+      }
+
+      // горы вдали
+      const base=h*.48;
+      drawMountain(w*.02,base,w*.24,h*.28,"#35476a","#bdc9d4");
+      drawMountain(w*.18,base,w*.29,h*.39,"#293b5c","#d6dce0");
+      drawMountain(w*.42,base,w*.22,h*.27,"#35476a","#bec9d6");
+      drawMountain(w*.61,base,w*.28,h*.34,"#304363","#c4ced7");
+      drawMountain(w*.82,base,w*.22,h*.25,"#37486b","#c1cbd4");
+
+      // дальний лес
+      for(let x=-20;x<w+50;x+=34) {
+        drawTree(x,h*.63,55,"#28483e");
+        drawTree(x+17,h*.65,43,"#1d3b32");
+      }
+
+      // земля
+      rect(0,h*.64,w,h*.36,"#294537");
+      rect(0,h*.64,w,h*.018,"#53664a");
+
+      // лес по краям
+      for(let x=0;x<w*.25;x+=48) {
+        drawTree(x+20,h*.93,100,"#19372c");
+        drawTree(w-x-20,h*.93,100,"#19372c");
+      }
+
+      // река справа внизу
+      ctx.fillStyle="#315f78";
+      ctx.beginPath();
+      ctx.moveTo(w*.68,h);
+      ctx.quadraticCurveTo(w*.78,h*.87,w*.72,h*.76);
+      ctx.quadraticCurveTo(w*.86,h*.82,w,h*.7);
+      ctx.lineTo(w,h);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle="#78a8b2";
+      ctx.lineWidth=3;
+      ctx.beginPath();
+      ctx.moveTo(w*.71,h*.94);
+      ctx.quadraticCurveTo(w*.82,h*.82,w*.76,h*.77);
+      ctx.quadraticCurveTo(w*.88,h*.81,w,h*.73);
+      ctx.stroke();
+
+      // дорога к деревне
+      ctx.fillStyle="#76644b";
+      ctx.beginPath();
+      ctx.moveTo(w*.39,h);
+      ctx.lineTo(w*.46,h*.69);
+      ctx.lineTo(w*.54,h*.69);
+      ctx.lineTo(w*.62,h);
+      ctx.closePath();
+      ctx.fill();
+
+      // деревянная ограда
+      rect(w*.25,h*.57,w*.49,h*.045,"#513a2d");
+      for(let x=w*.25;x<w*.75;x+=16) {
+        rect(x,h*.54,7,h*.08,"#674731");
+        ctx.fillStyle="#906446";
+        ctx.beginPath();
+        ctx.moveTo(x-2,h*.54);
+        ctx.lineTo(x+3,h*.51);
+        ctx.lineTo(x+9,h*.54);
+        ctx.fill();
+      }
+
+      // поля и огороды
+      for(let i=0;i<3;i++) {
+        const x=w*(.29+i*.13), y=h*.78;
+        rect(x,y,w*.09,h*.055,i===1?"#77633c":"#385538");
+        for(let j=0;j<7;j++) rect(x+8+j*10,y+8,3,22,i===1?"#c49a43":"#527345");
+      }
+
+      // деревня и крепость
+      drawHouse(w*.40,h*.59,Math.min(w,h)*.15);
+      drawHouse(w*.51,h*.58,Math.min(w,h)*.18);
+
+      // каменная башня справа
+      const tx=w*.68, ty=h*.56, ts=Math.min(w,h)*.19;
+      rect(tx-ts*.42,ty-ts*.55,ts*.84,ts*.63,"#555c60");
+      rect(tx-ts*.5,ty-ts*.62,ts,ts*.16,"#687074");
+      for(let i=0;i<7;i++) rect(tx-ts*.48+i*ts*.16,ty-ts*.68,ts*.09,ts*.14,"#7a8081");
+      rect(tx-ts*.12,ty-ts*.32,ts*.24,ts*.4,"#332a25");
+      rect(tx-ts*.34,ty-ts*.42,ts*.12,ts*.12,"#e6a84d");
+      rect(tx+ts*.22,ty-ts*.42,ts*.12,ts*.12,"#e6a84d");
+
+      // маленькие костры
+      for(const [fx,fy] of [[.36,.62],[.57,.62],[.48,.69],[.64,.66]]) {
+        const x=w*fx,y=h*fy;
+        const flicker=1+Math.sin(time*.18+x)*.18;
+        ctx.fillStyle="rgba(255,154,53,.17)";
+        ctx.beginPath();ctx.arc(x,y,20*flicker,0,Math.PI*2);ctx.fill();
+        rect(x-3,y-3,6,6,"#ffcf68");
+        rect(x-2,y-10,4,8,time%24<12?"#ff8b38":"#ffd36a");
+      }
+
+      // огни окон и дым
+      for(const [hx,hy,hs] of [
+        [w*.40,h*.59,Math.min(w,h)*.15],
+        [w*.51,h*.58,Math.min(w,h)*.18]
+      ]) {
+        const glow=.72+Math.sin(time*.06+hx)*.18;
+        ctx.fillStyle="rgba(255,190,92,"+glow*.22+")";
+        ctx.beginPath();ctx.arc(hx,hy-hs*.05,hs*.5,0,Math.PI*2);ctx.fill();
+        drawHouse(hx,hy,hs);
+      }
+
+      // движущиеся светлячки
+      for(const f of fireflies) {
+        const x=(f.x+w*.13+(time*f.speed))%w;
+        const y=f.y%(h*.78);
+        const a=.35+.55*(.5+.5*Math.sin(time*.07+f.phase));
+        ctx.fillStyle="rgba(255,220,130,"+a+")";
+        ctx.fillRect(x,y,3,3);
+      }
+
+      // мягкое затемнение по краям
+      const vignette=ctx.createRadialGradient(w*.52,h*.5,h*.12,w*.52,h*.5,h*.82);
+      vignette.addColorStop(0,"rgba(0,0,0,0)");
+      vignette.addColorStop(1,"rgba(0,0,0,.38)");
+      ctx.fillStyle=vignette;
+      ctx.fillRect(0,0,w,h);
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+
+    document.getElementById("startButton").addEventListener("click",()=>{
+      document.getElementById("titleContent").classList.add("hidden");
+      document.getElementById("intro").classList.add("visible");
     });
-
-    continueButton.addEventListener("click", () => {
-      intro.innerHTML =
-        '<p class="eyebrow">ТВОЯ ИСТОРИЯ</p>' +
-        '<h2>Долина просыпается</h2>' +
-        '<p>Здесь появится сама игра. Пока это только вступление.</p>' +
+    document.getElementById("continueButton").addEventListener("click",()=>{
+      document.getElementById("intro").innerHTML=
+        '<p class="eyebrow">ТВОЯ ИСТОРИЯ</p><h2>Долина просыпается</h2>' +
+        '<p>Здесь появится сама игра. Это меню и вступление уже готовы.</p>' +
         '<button onclick="location.reload()">В меню</button>';
     });
   </script>
