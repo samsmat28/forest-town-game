@@ -145,22 +145,80 @@ function drawRock(c, r) {
 }
 
 function drawHouse(x, y) {
-  ctx.fillStyle = "#49392d";
-  ctx.fillRect(x - 18, y - 8, 36, 25);
-  ctx.fillStyle = "#a85c42";
-  ctx.beginPath();
-  ctx.moveTo(x - 22, y - 8);
-  ctx.lineTo(x, y - 24);
-  ctx.lineTo(x + 22, y - 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = "#d0b98d";
-  ctx.fillRect(x - 13, y - 5, 26, 18);
-  ctx.fillStyle = "#473c34";
-  ctx.fillRect(x - 4, y + 3, 8, 10);
-  ctx.fillStyle = "#9db4b1";
-  ctx.fillRect(x - 11, y - 3, 5, 5);
-  ctx.fillRect(x + 6, y - 3, 5, 5);
+// Тень
+ctx.fillStyle = "rgba(20, 25, 20, 0.35)";
+ctx.fillRect(x - 58, y + 34, 116, 9);
+// Каменная нижняя часть
+ctx.fillStyle = "#77756e";
+ctx.fillRect(x - 48, y - 4, 96, 42);
+// Каменные блоки
+ctx.fillStyle = "#99958a";
+for (let row = 0; row < 4; row++) {
+for (let col = 0; col < 6; col++) {
+const px = x - 45 + col * 16 + (row % 2) * 4;
+const py = y + row * 9;
+ctx.fillRect(px, py, 12, 5);
+}
+}
+// Двускатная крыша
+ctx.fillStyle = "#49352c";
+ctx.beginPath();
+ctx.moveTo(x - 60, y - 3);
+ctx.lineTo(x, y - 53);
+ctx.lineTo(x + 60, y - 3);
+ctx.closePath();
+ctx.fill();
+// Черепица
+ctx.fillStyle = "#9c593d";
+ctx.beginPath();
+ctx.moveTo(x - 53, y - 5);
+ctx.lineTo(x, y - 48);
+ctx.lineTo(x + 53, y - 5);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = "#c17b52";
+ctx.lineWidth = 2;
+for (let i = 1; i < 6; i++) {
+const offset = i * 8;
+ctx.beginPath();
+ctx.moveTo(x - 50 + offset, y - 7 - (50 - offset) * 0.72);
+ctx.lineTo(x - 3 + offset, y - 7 - (3 + offset) * 0.72);
+ctx.stroke();
+}
+// Центральный шов крыши
+ctx.strokeStyle = "#422f27";
+ctx.lineWidth = 4;
+ctx.beginPath();
+ctx.moveTo(x, y - 52);
+ctx.lineTo(x, y - 3);
+ctx.stroke();
+// Дверь
+ctx.fillStyle = "#5b3028";
+ctx.fillRect(x - 10, y + 13, 20, 25);
+ctx.fillStyle = "#a3483a";
+ctx.fillRect(x - 7, y + 15, 14, 23);
+ctx.fillStyle = "#e0b768";
+ctx.fillRect(x + 4, y + 27, 2, 2);
+// Окна
+for (const wx of [x - 34, x + 24]) {
+ctx.fillStyle = "#40332c";
+ctx.fillRect(wx - 8, y + 7, 17, 16);
+ctx.fillStyle = "#8ab0ad";
+ctx.fillRect(wx - 5, y + 10, 11, 10);
+ctx.fillStyle = "#44382f";
+ctx.fillRect(wx, y + 10, 2, 10);
+ctx.fillRect(wx - 5, y + 14, 11, 2);
+}
+// Маленькое чердачное окно
+ctx.fillStyle = "#49352c";
+ctx.fillRect(x - 7, y - 22, 14, 12);
+ctx.fillStyle = "#8ab0ad";
+ctx.fillRect(x - 4, y - 19, 8, 7);
+// Каменная труба
+ctx.fillStyle = "#676a66";
+ctx.fillRect(x + 30, y - 48, 12, 24);
+ctx.fillStyle = "#414845";
+ctx.fillRect(x + 28, y - 51, 16, 5);
 }
 
 function drawPlayer() {
