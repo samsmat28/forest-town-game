@@ -98,9 +98,9 @@ ctx.fillRect(p.x - 5s, p.y + 3s, 10s, 17s);
 ctx.fillStyle = "#254734";
 ctx.fillRect(p.x - 14s, p.y - 10s, 28s, 23s);
 ctx.fillStyle = "#315b3c";
-ctx.fillRect(p.x - 10s, p.y - 16s, 20s, 12s);
+ctx.fillRect(p.x - 10*s, p.y - 16*s, 20*s, 12*s);
 ctx.fillStyle = "#66804a";
-ctx.fillRect(p.x - 6s, p.y - 12s, 4s, 4s);
+ctx.fillRect(p.x - 6*s, p.y - 12*s, 4*s, 4*s);
 }
 function drawRock(tileX, tileY) {
 const p = worldToScreen(tileX + 0.5, tileY + 0.5);
