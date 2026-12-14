@@ -12,7 +12,8 @@
       z-index: 5;
       inset: 0;
       display: grid;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 12px;
       padding: 18px;
       background: #101714;
       color: #e8e8d9;
@@ -24,169 +25,234 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
+  min-height: 66px;
   padding: 12px 16px;
   border: 1px solid rgba(209,224,193,.2);
-  background: rgba(13,20,17,.92);
+  background: rgba(13,20,17,.94);
   font-size: 11px;
-  letter-spacing: .08em;
+  letter-spacing: .07em;
 }
 
 .game-topbar strong { color: #a7bd83; }
 
 .game-world {
   position: relative;
-  min-height: 0;
-  margin: 12px 0;
+  min-height: 280px;
   overflow: hidden;
   border: 2px solid #536348;
-  background:
-    radial-gradient(ellipse at 42% 72%, rgba(196,174,113,.42), transparent 21%),
-    linear-gradient(180deg, #71847b 0 15%, #4b6552 15% 34%, #38523b 34% 67%, #293b2c 67% 100%);
+  background: #425f43;
   image-rendering: pixelated;
+  touch-action: none;
 }
 
-.game-world::before {
-  content: "";
+.world-ground {
   position: absolute;
   inset: 0;
-  opacity: .46;
-  background:
-    radial-gradient(ellipse at 12% 35%, #18291e 0 7%, transparent 7.5%),
-    radial-gradient(ellipse at 24% 43%, #203323 0 9%, transparent 9.5%),
-    radial-gradient(ellipse at 82% 37%, #17271d 0 10%, transparent 10.5%),
-    radial-gradient(ellipse at 93% 58%, #1b2b20 0 12%, transparent 12.5%),
-    radial-gradient(ellipse at 14% 82%, #17271d 0 11%, transparent 11.5%),
-    radial-gradient(ellipse at 72% 78%, #1a2a1e 0 12%, transparent 12.5%);
+  overflow: hidden;
+  background-color: #3e6042;
+  background-image:
+    radial-gradient(ellipse at 13% 17%, rgba(22,44,31,.7) 0 11%, transparent 11.5%),
+    radial-gradient(ellipse at 36% 12%, rgba(28,49,33,.72) 0 13%, transparent 13.5%),
+    radial-gradient(ellipse at 68% 15%, rgba(25,46,32,.68) 0 12%, transparent 12.5%),
+    radial-gradient(ellipse at 92% 23%, rgba(22,43,30,.72) 0 10%, transparent 10.5%),
+    radial-gradient(ellipse at 20% 45%, rgba(42,72,44,.8) 0 13%, transparent 13.5%),
+    radial-gradient(ellipse at 53% 37%, rgba(45,76,45,.75) 0 14%, transparent 14.5%),
+    radial-gradient(ellipse at 83% 48%, rgba(37,66,42,.8) 0 14%, transparent 14.5%),
+    radial-gradient(ellipse at 10% 78%, rgba(29,52,35,.75) 0 13%, transparent 13.5%),
+    radial-gradient(ellipse at 51% 80%, rgba(38,67,40,.75) 0 14%, transparent 14.5%);
 }
 
-.shore {
+.ground-speckles {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 23%;
-  background: repeating-linear-gradient(175deg, #a79568 0 12px, #927e56 12px 20px);
-  clip-path: polygon(0 28%, 14% 12%, 28% 30%, 43% 8%, 59% 28%, 72% 11%, 88% 24%, 100% 9%, 100% 100%, 0 100%);
+  inset: 0;
+  opacity: .35;
+  background-image:
+    radial-gradient(#9fa46a 1px, transparent 1.5px),
+    radial-gradient(#233d2c 1px, transparent 1.5px);
+  background-size: 31px 27px, 43px 37px;
+  background-position: 3px 4px, 17px 18px;
 }
 
 .water {
   position: absolute;
-  right: -5%;
-  bottom: -7%;
-  width: 35%;
-  height: 44%;
-  border-radius: 50% 0 0 0;
-  background: repeating-linear-gradient(0deg, #3c6670 0 8px, #47727a 8px 13px);
-  opacity: .9;
+  right: -2%;
+  bottom: -5%;
+  width: 39%;
+  height: 45%;
+  border-radius: 58% 0 0 0;
+  border: 5px solid rgba(164,195,170,.28);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 14px, rgba(174,209,196,.13) 14px 18px),
+    #3d7075;
+  box-shadow: inset 12px 12px 0 rgba(20,54,60,.13);
 }
 
-.wreck {
+.shore {
   position: absolute;
-  left: 58%;
-  bottom: 18%;
-  width: 86px;
-  height: 28px;
-  transform: rotate(-12deg);
-  background: #493d30;
-  box-shadow: 9px -16px 0 -7px #62503c, -15px 7px 0 -8px #2c3028;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 23%;
+  background:
+    repeating-linear-gradient(174deg, transparent 0 18px, rgba(91,74,46,.2) 18px 24px),
+    #b09a68;
+  clip-path: polygon(0 26%, 13% 12%, 28% 30%, 43% 8%, 60% 27%, 74% 12%, 88% 25%, 100% 10%, 100% 100%, 0 100%);
+}
+
+.path {
+  position: absolute;
+  left: 17%;
+  top: 26%;
+  width: 48%;
+  height: 12%;
+  border-radius: 50%;
+  transform: rotate(17deg);
+  background: #9c895c;
+  opacity: .78;
+  box-shadow: 0 0 0 8px rgba(37,57,36,.12);
 }
 
 .tree {
   position: absolute;
-  width: 22px;
-  height: 44px;
-  background: #1c2b20;
-  clip-path: polygon(50% 0, 100% 65%, 68% 65%, 100% 100%, 0 100%, 32% 65%, 0 65%);
-  opacity: .9;
+  z-index: 1;
+  width: 50px;
+  height: 58px;
+  filter: drop-shadow(4px 5px 0 rgba(14,29,20,.32));
+}
+
+.tree::before {
+  content: "";
+  position: absolute;
+  left: 19px;
+  bottom: 0;
+  width: 12px;
+  height: 20px;
+  background: #604832;
 }
 
 .tree::after {
   content: "";
   position: absolute;
-  left: 9px;
-  bottom: -6px;
-  width: 4px;
-  height: 14px;
-  background: #4a3b2b;
+  inset: 0 0 12px;
+  background: #1b3828;
+  clip-path: polygon(50% 0, 92% 54%, 72% 54%, 100% 100%, 0 100%, 28% 54%, 8% 54%);
+  box-shadow: inset -8px -3px rgba(131,157,92,.14);
 }
 
-.tree-one { left: 12%; top: 31%; transform: scale(1.5); }
-.tree-two { left: 23%; top: 48%; transform: scale(1.2); }
-.tree-three { right: 14%; top: 30%; transform: scale(1.8); }
-.tree-four { right: 27%; top: 48%; transform: scale(1.3); }
+.tree-a { left: 9%; top: 13%; transform: scale(1.15); }
+.tree-b { left: 27%; top: 25%; transform: scale(.85); }
+.tree-c { left: 73%; top: 12%; transform: scale(1.25); }
+.tree-d { left: 86%; top: 33%; transform: scale(.9); }
+.tree-e { left: 14%; top: 59%; transform: scale(.9); }
+.tree-f { left: 60%; top: 59%; transform: scale(1.1); }
+
+.bush {
+  position: absolute;
+  z-index: 1;
+  width: 58px;
+  height: 30px;
+  border: 3px solid rgba(19,43,28,.45);
+  border-radius: 45%;
+  background: #31523a;
+  box-shadow: inset 8px 4px rgba(136,158,87,.16), 3px 4px rgba(15,32,22,.2);
+}
+
+.bush-a { left: 42%; top: 17%; }
+.bush-b { left: 77%; top: 61%; }
+.bush-c { left: 32%; top: 72%; }
+
+.wreck {
+  position: absolute;
+  z-index: 2;
+  left: 57%;
+  bottom: 21%;
+  width: 82px;
+  height: 34px;
+  transform: rotate(-13deg);
+  border: 4px solid #403a2d;
+  background: #70583c;
+  box-shadow: 9px -11px 0 -4px #927553, -11px 9px 0 -5px #342f27;
+}
+
+.pickup {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid rgba(240,230,190,.7);
+  background: rgba(17,25,18,.86);
+  color: #e5d58c;
+  font-size: 16px;
+  box-shadow: 0 0 14px rgba(218,218,141,.22);
+  animation: pickupPulse 1.7s infinite;
+}
+
+.pickup-wood { left: 32%; top: 65%; }
+.pickup-water { left: 69%; top: 73%; color: #94d5dc; }
 
 .player {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: 45%;
-  top: 57%;
-  width: 22px;
-  height: 34px;
-  background: #b8b995;
-  border: 3px solid #252b25;
-  box-shadow: 0 8px 0 -3px rgba(0,0,0,.4);
-  transition: left .12s linear, top .12s linear;
+  top: 54%;
+  width: 24px;
+  height: 30px;
+  border: 3px solid #202620;
+  background: #b6b995;
+  box-shadow: 4px 4px rgba(12,24,16,.35);
+  transition: left .1s linear, top .1s linear;
 }
 
 .player::before {
   content: "";
   position: absolute;
-  top: -11px;
-  left: 2px;
+  top: -9px;
+  left: 3px;
   width: 12px;
-  height: 11px;
+  height: 9px;
+  border: 2px solid #272921;
   background: #d3b18a;
-  border: 2px solid #252b25;
 }
 
-.pickup {
+.player::after {
+  content: "";
   position: absolute;
-  z-index: 1;
-  display: grid;
-  width: 29px;
-  height: 29px;
-  place-items: center;
-  border: 1px solid rgba(240,230,190,.65);
-  background: rgba(17,25,18,.78);
-  color: #e2d59a;
-  font-size: 16px;
-  animation: pickupPulse 1.7s infinite;
+  right: -5px;
+  bottom: -4px;
+  left: -5px;
+  height: 4px;
+  background: rgba(10,20,13,.4);
 }
-
-.pickup-log { left: 32%; top: 66%; }
-.pickup-water { left: 68%; top: 72%; color: #94cbd0; }
 
 .world-hint {
   position: absolute;
-  z-index: 3;
+  z-index: 5;
   left: 50%;
-  bottom: 14px;
+  bottom: 12px;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 24px);
   padding: 9px 12px;
   border: 1px solid rgba(220,230,200,.22);
-  background: rgba(10,16,12,.82);
+  background: rgba(10,16,12,.88);
   color: #d7ddc9;
   text-align: center;
   font-size: 10px;
   line-height: 1.6;
 }
 
-.game-controls {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: #a9b5a2;
+.game-controls, .inventory {
+  color: #b6c1af;
   font-size: 10px;
 }
 
-.inventory { color: #c9d0bd; }
-.inventory span { color: #a7bd83; }
+.inventory span { color: #b8cd8e; }
 
 .game-action {
-  padding: 9px 12px;
+  padding: 10px 13px;
   border: 1px solid #71865d;
   background: #34432e;
   color: #e8e8d9;
@@ -200,11 +266,11 @@
   50% { transform: translateY(-3px); filter: brightness(1.35); }
 }
 
-@media (max-width: 650px) {
-  .game-screen { padding: 8px; }
-  .game-topbar, .game-bottombar { padding: 10px; font-size: 9px; }
+@media (max-width: 700px) {
+  .game-screen { gap: 8px; padding: 8px; }
+  .game-topbar, .game-bottombar { min-height: 52px; padding: 8px; font-size: 9px; }
   .game-controls { display: none; }
-  .game-world { margin: 8px 0; }
+  .world-hint { font-size: 9px; }
   .game-action { padding: 8px; font-size: 9px; }
 }
 
@@ -270,28 +336,35 @@
     <button class="game-action" id="return-menu">В меню</button>
   </header>
 
-  <div class="game-world" id="game-world" aria-label="Берег острова">
+  <div class="game-world" id="game-world" aria-label="Вид сверху: лесной берег">
+    <div class="world-ground"></div>
+    <div class="ground-speckles"></div>
+    <div class="path"></div>
     <div class="water"></div>
     <div class="shore"></div>
-    <div class="tree tree-one"></div>
-    <div class="tree tree-two"></div>
-    <div class="tree tree-three"></div>
-    <div class="tree tree-four"></div>
+    <div class="tree tree-a"></div>
+    <div class="tree tree-b"></div>
+    <div class="tree tree-c"></div>
+    <div class="tree tree-d"></div>
+    <div class="tree tree-e"></div>
+    <div class="tree tree-f"></div>
+    <div class="bush bush-a"></div>
+    <div class="bush bush-b"></div>
+    <div class="bush bush-c"></div>
     <div class="wreck"></div>
-    <div class="pickup pickup-log" data-item="wood" title="Ветка">▰</div>
+    <div class="pickup pickup-wood" data-item="wood" title="Ветка">▰</div>
     <div class="pickup pickup-water" data-item="water" title="Бутылка воды">♧</div>
     <div class="player" id="player" aria-label="Персонаж"></div>
-    <div class="world-hint" id="world-hint">Ты очнулся на берегу. Найди припасы и осмотрись.<br>Движение: WASD / стрелки · Подбери предмет: E</div>
+    <div class="world-hint" id="world-hint">Ты очнулся на берегу. Найди припасы и осмотрись.<br>Движение: WASD / стрелки · Подбери: E</div>
   </div>
 
   <footer class="game-bottombar">
-    <div class="game-controls">WASD / ↑↓←→ — движение &nbsp; · &nbsp; E — подобрать рядом</div>
+    <div class="game-controls">WASD / стрелки — движение · E — подобрать рядом</div>
     <div class="inventory">СОБРАНО: <span id="wood-count">0</span> веток · <span id="water-count">0</span> воды</div>
     <button class="game-action" id="collect-item">Подобрать рядом [E]</button>
   </footer>
 </section>
 
-<section class="modal" id="settings-modal-duplicate" hidden></section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   </main>
@@ -303,13 +376,12 @@
     const sceneDecor = document.querySelector(".scene");
     const radioCaption = document.querySelector(".radio-caption");
     const cornerNote = document.querySelector(".corner-note");
-    const toast = document.getElementById("toast");
     const player = document.getElementById("player");
     const world = document.getElementById("game-world");
     const hint = document.getElementById("world-hint");
 
     let playerX = 45;
-    let playerY = 57;
+    let playerY = 54;
     let wood = 0;
     let water = 0;
 
@@ -325,9 +397,9 @@
       cornerNote.hidden = true;
       gameScreen.hidden = false;
       playerX = 45;
-      playerY = 57;
+      playerY = 54;
       updatePlayer();
-      hint.innerHTML = "Ты очнулся на берегу. Найди припасы и осмотрись.<br>Движение: WASD / стрелки · Подбери предмет: E";
+      hint.innerHTML = "Ты очнулся на берегу. Найди припасы и осмотрись.<br>Движение: WASD / стрелки · Подбери: E";
     });
 
     document.getElementById("return-menu").addEventListener("click", () => {
@@ -357,20 +429,22 @@
         storyModal.hidden = true;
         settingsModal.hidden = true;
       }
-
       if (gameScreen.hidden) return;
+
       const key = event.key.toLowerCase();
       const step = 2.2;
       if (key === "w" || key === "arrowup") playerY -= step;
       else if (key === "s" || key === "arrowdown") playerY += step;
       else if (key === "a" || key === "arrowleft") playerX -= step;
       else if (key === "d" || key === "arrowright") playerX += step;
-      else if (key === "e") collectNearby();
-      else return;
+      else if (key === "e") {
+        collectNearby();
+        return;
+      } else return;
 
       event.preventDefault();
-      playerX = Math.max(3, Math.min(94, playerX));
-      playerY = Math.max(8, Math.min(82, playerY));
+      playerX = Math.max(2, Math.min(96, playerX));
+      playerY = Math.max(5, Math.min(88, playerY));
       updatePlayer();
     });
 
@@ -383,10 +457,10 @@
       const pickups = [...world.querySelectorAll(".pickup")];
       const nearby = pickups.find(item => {
         const rect = item.getBoundingClientRect();
-        const worldRect = world.getBoundingClientRect();
-        const itemX = ((rect.left + rect.width / 2 - worldRect.left) / worldRect.width) * 100;
-        const itemY = ((rect.top + rect.height / 2 - worldRect.top) / worldRect.height) * 100;
-        return Math.abs(itemX - playerX) < 9 && Math.abs(itemY - playerY) < 12;
+        const bounds = world.getBoundingClientRect();
+        const x = ((rect.left + rect.width / 2 - bounds.left) / bounds.width) * 100;
+        const y = ((rect.top + rect.height / 2 - bounds.top) / bounds.height) * 100;
+        return Math.abs(x - playerX) < 9 && Math.abs(y - playerY) < 12;
       });
 
       if (!nearby) {
