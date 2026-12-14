@@ -412,49 +412,51 @@
       }
     }
 
-    function gameLoop(time) {
-      const step=.13;
+    let previousTime = 0;
+function gameLoop(time) {
+const delta = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
+previousTime = time;
+let dx = 0;
+let dy = 0;
+if (keys.arrowleft || keys.a) dx -= 1;
+if (keys.arrowright || keys.d) dx += 1;
+if (keys.arrowup || keys.w) dy -= 1;
+if (keys.arrowdown || keys.s) dy += 1;
+const keyboardMoving = dx !== 0 || dy !== 0;
+if (keyboardMoving) {
+const length = Math.hypot(dx, dy);
+const speed = inside ? 150 : 5.5;
+player.x += (dx / length) * speed * delta;
+player.y += (dy / length) * speed * delta;
+mouseTarget = null;
+} else if (mouseTarget) {
+const tx = inside ? mouseTarget.x : mouseTarget.x;
+const ty = inside ? mouseTarget.y : mouseTarget.y;
+const offsetX = tx - player.x;
+const offsetY = ty - player.y;
+const distanceToTarget = Math.hypot(offsetX, offsetY);
+const speed = inside ? 150 : 5.5;
+if (distanceToTarget < 0.12) {
+  player.x = tx;
+  player.y = ty;
+  mouseTarget = null;
+} else {
+  player.x += (offsetX / distanceToTarget) * speed * delta;
+  player.y += (offsetY / distanceToTarget) * speed * delta;
+}
 
-      if(time-lastStep>18){
-        let moved=false;
-
-        if(keys.arrowleft||keys.a){player.x-=step;player.facing="left";moved=true;}
-        else if(keys.arrowright||keys.d){player.x+=step;player.facing="right";moved=true;}
-        else if(keys.arrowup||keys.w){player.y-=step;player.facing="up";moved=true;}
-        else if(keys.arrowdown||keys.s){player.y+=step;player.facing="down";moved=true;}
-
-        if(inside){
-          player.x=Math.max(60,Math.min(screenW-60,player.x));
-          player.y=Math.max(100,Math.min(screenH-65,player.y));
-        }else{
-          player.x=Math.max(1,Math.min(MAP_W-1,player.x));
-          player.y=Math.max(1,Math.min(MAP_H-1,player.y));
-          if(moved)collectResources();
-        }
-        if(moved)mouseTarget=null;
-        lastStep=time;
-      }
-
-      if(mouseTarget){
-        const dx=mouseTarget.x-player.x;
-        const dy=mouseTarget.y-player.y;
-        const len=Math.hypot(dx,dy);
-        if(len<2){
-          player.x=mouseTarget.x;
-          player.y=mouseTarget.y;
-          mouseTarget=null;
-        }else{
-          const speed=inside?3.2:.11;
-          player.x+=(dx/len)*speed;
-          player.y+=(dy/len)*speed;
-          if(!inside)collectResources();
-        }
-      }
-
-      draw();
-      requestAnimationFrame(gameLoop);
-    }
-
+}
+if (inside) {
+player.x = Math.max(50, Math.min(screenW - 50, player.x));
+player.y = Math.max(90, Math.min(screenH - 55, player.y));
+} else {
+player.x = Math.max(1, Math.min(MAP_W - 1, player.x));
+player.y = Math.max(1, Math.min(MAP_H - 1, player.y));
+if (keyboardMoving || mouseTarget) collectResources();
+}
+draw();
+requestAnimationFrame(gameLoop);
+}
     addEventListener("keydown",event=>{
       const key=event.key.toLowerCase();
       keys[key]=true;
