@@ -9,24 +9,29 @@
 <body>
   <main class="title-screen">
     <div class="night-scene" aria-hidden="true">
-      <div class="moon"></div>
       <div class="stars"></div>
+      <div class="moon"></div>
       <div class="distant-trees"></div>
       <div class="forest"></div>
       <div class="path"></div>
-      <div class="title-house">
-        <div class="chimney"></div>
-        <div class="roof"></div>
-        <div class="house-front">
-          <div class="window window-left"></div>
-          <div class="door"></div>
-          <div class="window window-right"></div>
-        </div>
-      </div>
       <div class="fireflies"></div>
-      <div class="vignette"></div>
+  <div class="title-house">
+    <div class="chimney"><i class="smoke smoke-one"></i><i class="smoke smoke-two"></i></div>
+    <div class="roof">
+      <span class="flag flag-left"></span>
+      <span class="flag flag-right"></span>
     </div>
-<section class="title-content">
+    <div class="house-front">
+      <div class="window window-left"></div>
+      <div class="door"></div>
+      <div class="window window-right"></div>
+    </div>
+  </div>
+
+  <div class="vignette"></div>
+</div>
+
+<section class="title-content" id="titleContent">
   <p class="eyebrow">ИСТОРИЯ НАЧИНАЕТСЯ В ЛЕСУ</p>
   <h1>Тихая долина</h1>
   <p class="subtitle">Найди дом. Построй свой мир. Узнай, что скрывает лес.</p>
@@ -34,10 +39,32 @@
   <p class="menu-note">Исследуй в своём темпе</p>
 </section>
 
+<section class="intro" id="intro">
+  <p class="eyebrow">ГЛАВА ПЕРВАЯ</p>
+  <h2>Дом у старой тропы</h2>
+  <p>Когда ты добрался до долины, в окнах уже горел свет.<br>
+  Но дом, казалось, давно ждал именно тебя.</p>
+  <button id="continueButton">Продолжить</button>
+</section>
+
   </main>
   <script>
-    document.getElementById("startButton").addEventListener("click", function () {
-      alert("Меню готово! Следующим шагом подключим сюда саму игру.");
+    const startButton = document.getElementById("startButton");
+    const continueButton = document.getElementById("continueButton");
+    const titleContent = document.getElementById("titleContent");
+    const intro = document.getElementById("intro");
+
+    startButton.addEventListener("click", () => {
+      titleContent.classList.add("hidden");
+      intro.classList.add("visible");
+    });
+
+    continueButton.addEventListener("click", () => {
+      intro.innerHTML =
+        '<p class="eyebrow">ТВОЯ ИСТОРИЯ</p>' +
+        '<h2>Долина просыпается</h2>' +
+        '<p>Здесь появится сама игра. Пока это только вступление.</p>' +
+        '<button onclick="location.reload()">В меню</button>';
     });
   </script>
 </body>
