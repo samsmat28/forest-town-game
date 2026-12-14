@@ -158,25 +158,26 @@ ctx.fill();
 ctx.lineWidth = 2s;
 for (let row = 1; row <= 7; row++) {
 const yy = y - 11s - row7s;
-const half = 68 - row7;
+const half = 68 - row*7;
 ctx.strokeStyle = row%2 ? "#c78359" : "#75432f";
 ctx.beginPath();
-ctx.moveTo(x - halfs, yy);
+ctx.moveTo(x - half*s, yy);
 ctx.lineTo(x + half*s, yy);
 ctx.stroke();
+
 }
 // Конёк крыши
 ctx.strokeStyle = "#422d24";
 ctx.lineWidth = 7s;
 ctx.beginPath();
 ctx.moveTo(x, y - 77s);
-ctx.lineTo(x, y - 9s);
+ctx.lineTo(x, y - 9*s);
 ctx.stroke();
 ctx.strokeStyle = "#bd8057";
 ctx.lineWidth = 2s;
 ctx.beginPath();
 ctx.moveTo(x - 2s, y - 73s);
-ctx.lineTo(x - 2s, y - 12s);
+ctx.lineTo(x - 2s, y - 12*s);
 ctx.stroke();
 // Передний фронтон
 ctx.fillStyle = "#664432";
