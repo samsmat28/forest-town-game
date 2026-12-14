@@ -48,7 +48,7 @@ if (message) message.textContent = text;
 function updateStatus() {
 const status = document.getElementById("status");
 if (status) {
-status.textContent = Дерево: ${wood} · Камень: ${stone} · Домов: 1;
+status.textContent = Дерево: ${wood} · Камень: ${stone} · Домов: 1:
 }
 function distance(x1, y1, x2, y2) {
 return Math.hypot(x1 - x2, y1 - y2);
