@@ -102,56 +102,123 @@ function drawRock(c,r){
 
 // Главный дом — крупный, с двускатной крышей, каменными стенами и крыльцом
 function drawMainHouse(){
- const p=worldToScreen(18,15),s=scale;
- const x=p.x,y=p.y;
- // крыльцо и дорожка
- ctx.fillStyle="#8d6948";ctx.fillRect(x-15*s,y+42*s,30*s,22*s);
- ctx.fillStyle="#b09167";ctx.fillRect(x-18*s,y+40*s,36*s,5*s);
- // тень
- ctx.fillStyle="rgba(20,25,20,.35)";ctx.fillRect(x-70*s,y+38*s,140*s,12*s);
- // каменный низ
- ctx.fillStyle="#6e7472";ctx.fillRect(x-62*s,y-9*s,124*s,52*s);
- // каменные блоки
- for(let row=0;row<5;row++)for(let col=0;col<8;col++){
-   ctx.fillStyle=(row+col)%3===0?"#aaa69a":"#85877f";
-   ctx.fillRect(x+(-59+col*15+(row%2)*4)*s,y+(-6+row*9)*s,11*s,5*s);
- }
- // фронтон
- ctx.fillStyle="#593c30";
- ctx.beginPath();ctx.moveTo(x-68*s,y-8*s);ctx.lineTo(x,y-69*s);ctx.lineTo(x+68*s,y-8*s);ctx.closePath();ctx.fill();
- ctx.fillStyle="#704832";
- ctx.beginPath();ctx.moveTo(x-61*s,y-10*s);ctx.lineTo(x,y-63*s);ctx.lineTo(x+61*s,y-10*s);ctx.closePath();ctx.fill();
- // черепица на крыше с двух сторон
- for(let row=0;row<8;row++){
-   const yy=y-15*s-row*6*s;
-   const half=(row+1)*7*s;
-   ctx.strokeStyle=row%2?"#c6875b":"#d19a6c";ctx.lineWidth=2*s;
-   ctx.beginPath();ctx.moveTo(x-half,yy);ctx.lineTo(x,yy-6*s);ctx.stroke();
-   ctx.beginPath();ctx.moveTo(x,yy-6*s);ctx.lineTo(x+half,yy);ctx.stroke();
- }
- // центральный конёк
- ctx.strokeStyle="#392920";ctx.lineWidth=6*s;
- ctx.beginPath();ctx.moveTo(x,y-68*s);ctx.lineTo(x,y-8*s);ctx.stroke();
- ctx.strokeStyle="#a66c49";ctx.lineWidth=2*s;
- ctx.beginPath();ctx.moveTo(x-2*s,y-66*s);ctx.lineTo(x-2*s,y-10*s);ctx.stroke();
- // дверь
- ctx.fillStyle="#402c25";ctx.fillRect(x-14*s,y+11*s,28*s,32*s);
- ctx.fillStyle="#a84037";ctx.fillRect(x-10*s,y+14*s,20*s,28*s);
- ctx.fillStyle="#d6b36c";ctx.fillRect(x+5*s,y+28*s,3*s,3*s);
- // окна
- for(const wx of [-40,40]){
-   ctx.fillStyle="#3b302b";ctx.fillRect(x+(wx-12)*s,y+6*s,24*s,22*s);
-   ctx.fillStyle="#83aaa8";ctx.fillRect(x+(wx-8)*s,y+10*s,16*s,14*s);
-   ctx.fillStyle="#49382e";ctx.fillRect(x+(wx-1)*s,y+10*s,3*s,14*s);
-   ctx.fillRect(x+(wx-8)*s,y+16*s,16*s,3*s);
- }
- // чердачное окошко
- ctx.fillStyle="#49352c";ctx.fillRect(x-9*s,y-36*s,18*s,16*s);
- ctx.fillStyle="#829c98";ctx.fillRect(x-5*s,y-32*s,10*s,9*s);
- // труба
- ctx.fillStyle="#555c5b";ctx.fillRect(x+34*s,y-58*s,16*s,32*s);
- ctx.fillStyle="#333b3b";ctx.fillRect(x+31*s,y-62*s,22*s,6*s);
- ctx.fillStyle="#85908b";ctx.fillRect(x+37*s,y-55*s,10*s,5*s);
+const p = worldToScreen(18, 15);
+const s = scale;
+const x = p.x, y = p.y;
+// Крыльцо
+ctx.fillStyle = "#806044";
+ctx.fillRect(x - 20s, y + 40s, 40s, 22s);
+// Тень
+ctx.fillStyle = "rgba(20, 25, 20, .35)";
+ctx.fillRect(x - 74s, y + 38s, 148s, 12s);
+// Каменные стены
+ctx.fillStyle = "#626a6b";
+ctx.fillRect(x - 64s, y - 10s, 128s, 54s);
+// Каменные блоки
+for (let row = 0; row < 5; row++) {
+for (let col = 0; col < 8; col++) {
+const bx = x + (-60 + col15 + (row%2)4) * s;
+const by = y + (-7 + row10) * s;
+ctx.fillStyle = (row+col)%3 === 0 ? "#9a9b91" : "#7d817c";
+ctx.fillRect(bx, by, 11s, 6s);
+ctx.fillStyle = "#555d5e";
+ctx.fillRect(bx, by+6s, 11s, 2s);
+}
+}
+// Большая двускатная крыша
+ctx.fillStyle = "#332823";
+ctx.beginPath();
+ctx.moveTo(x - 76s, y - 8s);
+ctx.lineTo(x, y - 78s);
+ctx.lineTo(x + 76s, y - 8*s);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = "#9b5b3e";
+ctx.beginPath();
+ctx.moveTo(x - 68s, y - 11s);
+ctx.lineTo(x, y - 70s);
+ctx.lineTo(x + 68s, y - 11*s);
+ctx.closePath();
+ctx.fill();
+// Черепичные ряды
+ctx.lineWidth = 2s;
+for (let row = 1; row <= 7; row++) {
+const yy = y - 11s - row7s;
+const half = 68 - row7;
+ctx.strokeStyle = row%2 ? "#c78359" : "#75432f";
+ctx.beginPath();
+ctx.moveTo(x-halfs, yy);
+ctx.lineTo(x+half*s, yy);
+ctx.stroke();
+for (let col = -3; col <= 3; col++) {
+  const tx = x + col*17*s + (row%2)*8*s;
+  if (Math.abs(tx-x) < half*s) {
+    ctx.strokeStyle = "#d39a6c";
+    ctx.beginPath();
+    ctx.moveTo(tx, yy-5*s);
+    ctx.lineTo(tx, yy);
+    ctx.stroke();
+  }
+}
+
+}
+// Конёк крыши
+ctx.strokeStyle = "#422d24";
+ctx.lineWidth = 7s;
+ctx.beginPath();
+ctx.moveTo(x, y-77s);
+ctx.lineTo(x, y-9s);
+ctx.stroke();
+ctx.strokeStyle = "#bd8057";
+ctx.lineWidth = 2s;
+ctx.beginPath();
+ctx.moveTo(x-2s, y-73s);
+ctx.lineTo(x-2s, y-12s);
+ctx.stroke();
+// Чердачный фронтон
+ctx.fillStyle = "#664432";
+ctx.fillRect(x-23s, y-37s, 46s, 27s);
+for (let i=0; i<3; i++) {
+ctx.fillStyle = i%2 ? "#b17a55" : "#8d6045";
+ctx.fillRect(x-21s, y+(-34+i8)s, 42s, 4*s);
+}
+// Чердачное окно
+ctx.fillStyle = "#382a24";
+ctx.fillRect(x-10s, y-34s, 20s, 18s);
+ctx.fillStyle = "#73908e";
+ctx.fillRect(x-6s, y-30s, 12s, 10s);
+// Труба
+ctx.fillStyle = "#4d5557";
+ctx.fillRect(x+34s, y-67s, 18s, 36s);
+ctx.fillStyle = "#323b3d";
+ctx.fillRect(x+31s, y-71s, 24s, 7s);
+ctx.fillStyle = "#89918b";
+ctx.fillRect(x+38s, y-63s, 10s, 5s);
+// Окна
+for (const wx of [-42, 42]) {
+ctx.fillStyle = "#392c26";
+ctx.fillRect(x+(wx-13)s, y+5s, 26s, 25s);
+ctx.fillStyle = "#8aa9a5";
+ctx.fillRect(x+(wx-9)s, y+9s, 18s, 17s);
+ctx.fillStyle = "#42332a";
+ctx.fillRect(x+(wx-1)s, y+9s, 3s, 17s);
+ctx.fillRect(x+(wx-9)s, y+16s, 18s, 3s);
+}
+// Большая красная дверь
+ctx.fillStyle = "#372921";
+ctx.fillRect(x-16s, y+9s, 32s, 35s);
+ctx.fillStyle = "#a74036";
+ctx.fillRect(x-12s, y+12s, 24s, 32s);
+ctx.fillStyle = "#cb6150";
+ctx.fillRect(x-8s, y+15s, 3s, 25s);
+ctx.fillRect(x+4s, y+15s, 3s, 25s);
+ctx.fillStyle = "#e0b76b";
+ctx.fillRect(x+7s, y+27s, 3s, 3s);
+// Каменные ступеньки
+ctx.fillStyle = "#555b59";
+ctx.fillRect(x-19s, y+43s, 38s, 5s);
+ctx.fillStyle = "#929187";
+ctx.fillRect(x-17s, y+43s, 34s, 2s);
 }
 
 function drawSmallHouse(x,y,preview=false){
@@ -246,6 +313,17 @@ function draw(){
  drawMainHouse();
  if(placingHouse)drawSmallHouse(previewX,previewY,true);
  drawPlayer();
+  if (!indoors && d(player.x, player.y, 18, 15) < 3.2) {
+ctx.fillStyle = "rgba(20, 26, 23, .94)";
+ctx.fillRect(viewW/2 - 145, viewH - 88, 290, 42);
+ctx.fillStyle = "#f0eadc";
+ctx.font = "16px system-ui";
+ctx.textAlign = "center";
+ctx.fillText("Нажми E, чтобы войти в дом", viewW/2, viewH - 61);
+ctx.textAlign = "left";
+}
+
+То есть он должен быть внутри `function draw()`, сразу после `drawPlayer();`, но до последней `}` этой функции.
 }
 
 function frame(time){
